@@ -1,0 +1,203 @@
+import { useEffect, useRef, useState } from "react";
+import { Search, MapPin, X } from "lucide-react";
+import places from "./places.json";
+
+export type Place = (typeof places)[number];
+
+const aliases: Record<string, string> = {
+  amk: "Ang Mo Kio",
+  cck: "Choa Chu Kang",
+  bb: "Bukit Batok",
+  bp: "Bukit Panjang",
+  tpy: "Toa Payoh",
+  je: "Jurong East",
+  jw: "Jurong West",
+  nus: "National University of Singapore",
+  sgh: "Singapore General Hospital",
+  mbs: "Marina Bay Sands",
+  cbd: "Downtown Core",
+  "serangoon gardens": "Serangoon Garden",
+  "orchard road": "Orchard",
+  "tiong bahru road": "Tiong Bahru",
+  "tiong bahru rd": "Tiong Bahru",
+};
+const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+const index = places.map((place) => ({
+  place,
+  key: normalize(place.name),
+  station: /[ML]RT station/.test(place.category),
+}));
+
+function matches(input: string) {
+  const raw = input.trim().toLowerCase().replace(/\s+/g, " ");
+  const expanded = Object.hasOwn(aliases, raw)
+    ? aliases[raw]
+    : raw.replace(
+        /^([a-z]+) (mrt|lrt)/,
+        (_, area, line) =>
+          (Object.hasOwn(aliases, area) ? aliases[area] : area) + " " + line,
+      );
+  const q = normalize(expanded);
+  if (!q) return [];
+  return index
+    .flatMap(({ key, place, station }) => {
+      const exact =
+        key === q ||
+        (station &&
+          (key + "station" === q || key.slice(0, -3) + "station" === q));
+      const rank = exact
+        ? 0
+        : key.startsWith(q)
+          ? 1
+          : key.includes(q)
+            ? 2
+            : /^\d{6}$/.test(q) && place.category.endsWith(q)
+              ? 3
+              : 4;
+      return rank < 4 ? [{ place, rank }] : [];
+    })
+    .sort(
+      (a, b) => a.rank - b.rank || a.place.name.length - b.place.name.length,
+    )
+    .slice(0, 7)
+    .map((x) => x.place);
+}
+
+export default function PlaceSearch({
+  selected,
+  onSelect,
+  onFocus,
+}: {
+  selected?: Place;
+  onSelect: (place?: Place) => void;
+  onFocus: () => void;
+}) {
+  const input = useRef<HTMLInputElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const [text, setText] = useState(selected?.name ?? "");
+  const [show, setShow] = useState(false);
+  const [active, setActive] = useState(0);
+  const results = matches(text);
+  const open = show && !!text.trim();
+  useEffect(() => {
+    if (open) list.current?.scrollTo(0, 0);
+  }, [text, open]);
+  const close = () => {
+    setShow(false);
+    setActive(0);
+  };
+  function choose(place: Place) {
+    onSelect(place);
+    setText(place.name);
+    close();
+    input.current?.blur();
+  }
+  return (
+    <div
+      className="placeSearch"
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) close();
+      }}
+    >
+      <div className="searchBox">
+        <Search size={19} aria-hidden="true" />
+        <input
+          ref={input}
+          autoComplete="off"
+          spellCheck={false}
+          role="combobox"
+          aria-label="Search Singapore places"
+          placeholder="Search Singapore places or MRT"
+          enterKeyHint="search"
+          aria-expanded={open}
+          aria-controls="place-suggestions"
+          aria-autocomplete="list"
+          aria-activedescendant={
+            open && results[active] ? "place-" + active : undefined
+          }
+          value={text}
+          onFocus={(e) => {
+            onFocus();
+            setShow(true);
+            e.target.select();
+          }}
+          onClick={() => setShow(true)}
+          onChange={(e) => {
+            setText(e.target.value);
+            setShow(true);
+            setActive(0);
+          }}
+          onKeyDown={(e) => {
+            if (e.nativeEvent.isComposing) return;
+            if (e.key === "Escape") {
+              close();
+              setText(selected?.name ?? "");
+              input.current?.blur();
+            }
+            if (e.key === "Enter") {
+              e.preventDefault();
+              if (results[active]) choose(results[active]);
+              else setShow(true);
+            }
+            if (
+              (e.key === "ArrowDown" || e.key === "ArrowUp") &&
+              results.length
+            ) {
+              e.preventDefault();
+              const next =
+                (active + (e.key === "ArrowDown" ? 1 : -1) + results.length) %
+                results.length;
+              setShow(true);
+              setActive(next);
+              document
+                .getElementById("place-" + next)
+                ?.scrollIntoView({ block: "nearest" });
+            }
+          }}
+        />
+        {(text || selected) && (
+          <button
+            aria-label="Clear place search"
+            onClick={() => {
+              setText("");
+              close();
+              onSelect();
+              input.current?.focus();
+            }}
+          >
+            <X />
+          </button>
+        )}
+      </div>
+      <div ref={list} className="suggestions" hidden={!open}>
+        <ul
+          id="place-suggestions"
+          role="listbox"
+          aria-label="Place suggestions"
+        >
+          {results.map((p, i) => (
+            <li
+              key={p.name + i}
+              id={"place-" + i}
+              role="option"
+              aria-selected={i === active}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => choose(p)}
+            >
+              <MapPin size={18} aria-hidden="true" />
+              <div>
+                <b>{p.name}</b>
+                <small>{p.category}</small>
+              </div>
+            </li>
+          ))}
+        </ul>
+        {open && !results.length && (
+          <p role="status">
+            No places found. Try a neighbourhood, town or MRT station.
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
