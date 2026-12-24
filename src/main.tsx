@@ -1,3 +1,4 @@
+import {Compare} from "./Compare";
 import {Nearby,type NearbyBlock} from "./Nearby";
 import {psf} from "./metrics";
 import {BlockPanel,type Address} from "./Blocks";
@@ -44,10 +45,13 @@ const empty: Stats[] = [];
 function App() {
   const [rental, changeMode] = useState(false);
   const rent = useRent(true);
-  const [radius,setRadius]=useState(0);
+  const [tab,setTab]=useState("Explore");
+ const [comparisonType,changeType]=useState("4-RM");
+ const [comparisonTowns,changeTowns]=useState(["QUEENSTOWN","BUKIT MERAH","TOA PAYOH"]);
+ const [radius,setRadius]=useState(0);
   const [near,publish]=useState<{name:string;items?:NearbyBlock[]}>({name:""});
   const [address,pick]=useState<Address>();
- const chooseBlock=useCallback((a:Address)=>{pick(a);expand(true);select("");},[]);
+ const chooseBlock=useCallback((a:Address)=>{setTab("Explore");pick(a);expand(true);select("");},[]);
   function switchView(next: boolean) {
     changeMode(next);
     open("");
@@ -71,7 +75,7 @@ function App() {
     ? rent.data && quarterLabel(rent.data.latest)
     : data && date(data.latest);
   const choose = useCallback((t: string) => {
-    pick(undefined);select(t);
+    setTab("Explore");pick(undefined);select(t);
     expand(true);
     open("");
     toggle(false);
@@ -392,9 +396,9 @@ function App() {
         </>
       )}
       <main className={rental ? "rental" : limited ? "limited" : ""}>
-        <TownMap radius={radius} publish={publish} around={r=>{pick(undefined);setRadius(r);if(r){select("");expand(false)}}} blockQuery={rental?(rent.quarter?"/api/rents?scope=blocks&type="+rent.type+"&quarter="+rent.quarter:""):"/api/results?scope=blocks&"+new URLSearchParams(Object.entries(filters).filter(([,value])=>!!value)).toString()} address={address} chooseBlock={chooseBlock}
+        <TownMap radius={radius} publish={publish} around={r=>{setTab("Explore");pick(undefined);setRadius(r);if(r){select("");expand(false)}}} blockQuery={rental?(rent.quarter?"/api/rents?scope=blocks&type="+rent.type+"&quarter="+rent.quarter:""):"/api/results?scope=blocks&"+new URLSearchParams(Object.entries(filters).filter(([,value])=>!!value)).toString()} address={address} chooseBlock={chooseBlock}
           resetCount={mapReset}
-          onSearchFocus={() => expand(false)}
+          onSearchFocus={() => {setTab("Explore");expand(false)}}
           onSearch={() => {pick(undefined);
             expand(false);
             select("");
@@ -405,15 +409,17 @@ function App() {
           choose={choose}
           limited={limited}
         />
-        <aside className={expanded ? "expanded" : ""}>
+        <aside className={(expanded?"expanded ":"")+(tab==="Explore"?"":"analytic")}>
           <button
             className="handle"
             aria-label={expanded ? "Collapse results" : "Expand results"}
             aria-expanded={expanded}
-            onClick={() => expand(!expanded)}
+            onClick={() => {if(tab!=="Explore")setTab("Explore");expand(!expanded)}}
           >
             <i />
           </button>
+<div className="workTabs">{["Explore","Compare"].map(t=><button key={t} aria-pressed={tab===t} onClick={()=>{setTab(t);expand(true)}}>{t}</button>)}</div>
+          {tab==="Compare"?<Compare type={comparisonType} change={changeType} towns={comparisonTowns} select={changeTowns}/>:<>
           {address?<BlockPanel nearby={!!radius} cap={filters.psf} years={filters.lease} rental={rental} rent={rent} address={address} back={()=>pick(undefined)} toggle={()=>expand(!expanded)}/>:radius?<Nearby radius={radius} {...near} rental={rental} choose={chooseBlock} close={()=>setRadius(0)} toggle={()=>expand(!expanded)}/>:rental ? (
             <RentPanel
               rent={rent}
@@ -577,7 +583,7 @@ function App() {
               ? rental
                 ? "View rent details"
                 : "View recent sales"
-              : "Compare towns"}
+              : "View towns"}
             <ChevronRight />
           </button>
           <footer>
@@ -603,7 +609,7 @@ function App() {
                 SGT
               </span>
             )}
-          </footer>
+          </footer></>}
         </aside>
       </main>
       <dialog ref={about}>

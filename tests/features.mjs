@@ -91,6 +91,21 @@ await click('.modes button:last-child');await el('.nearRow').first().waitFor();
 await el('.nearRow small').first().filter({hasText:"approvals"}).waitFor();
 await click('[aria-label="Clear radius"]');assert.equal(await el('.nearRow').count(),0);
 console.log('Stage 5 passed');}
+if(stage===6||!stage){
+await home();
+await click(".workTabs button:nth-child(2)");
+await el('.chart').waitFor();assert.equal(await el('.analysisPane tbody tr').count(),3);
+await el('[aria-label="Town 1"]').selectOption("YISHUN");
+const row=(await get("/api/compare?type=4-RM")).find(r=>r.q==="2026-Q3"&&r.town==="YISHUN");
+const sale=await get("/api/results?from=2026-07&to=2026-09&town=YISHUN");
+const y=sale.towns.find(t=>t.town==="YISHUN");
+assert.equal(row.sale,y.median);assert.equal(row.n,y.total);assert.equal(row.rent,3100);
+await el('[aria-label="Chart period"]').selectOption("5");
+await click(".analysisPane .historyTabs button:last-child");
+await el('[aria-label="Comparison quarter"]').fill('1');
+await el('[aria-label="Comparison flat type"]').selectOption("5-RM");await el('.chart').waitFor();
+await page.setViewportSize({width:390,height:844});await el('table').waitFor();assert.ok(await el('.analysisPane').evaluate(e=>e.scrollWidth<=e.clientWidth));await page.setViewportSize({width:1366,height:830});
+console.log('Stage 6 passed');}
 // more
 assert.deepEqual(errors,[]);
 }finally{await browser.close()}

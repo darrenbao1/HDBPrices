@@ -1,3 +1,4 @@
+import {comparison} from "./comparison.ts";
 import express from "express";
 import pg from "pg";
 import { types, type Stats } from "../src/types.ts";
@@ -11,6 +12,7 @@ pool.on("error", console.error);
 const app = express();
 app.disable("x-powered-by");
 app.use(express.static("dist"));
+app.get("/api/compare",comparison(pool));
 app.get("/health", async (_, res) => {
   await pool.query("SELECT 1");
   res.sendStatus(200);
