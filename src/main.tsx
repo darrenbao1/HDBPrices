@@ -41,11 +41,11 @@ const empty: Stats[] = [];
 
 function App() {
   const [rental, changeMode] = useState(false);
-  const rent = useRent(rental);
+  const rent = useRent(true);
   const [address,pick]=useState<Address>();
  const chooseBlock=useCallback((a:Address)=>{pick(a);expand(true);select("");},[]);
   function switchView(next: boolean) {
-    changeMode(next);pick(undefined);
+    changeMode(next);
     open("");
     toggle(false);
   }
@@ -383,7 +383,7 @@ function App() {
         </>
       )}
       <main className={rental ? "rental" : limited ? "limited" : ""}>
-        <TownMap blockQuery={new URLSearchParams(Object.entries(filters).filter(([,value])=>!!value)).toString()} address={address} chooseBlock={chooseBlock}
+        <TownMap blockQuery={rental?(rent.quarter?"/api/rents?scope=blocks&type="+rent.type+"&quarter="+rent.quarter:""):"/api/results?scope=blocks&"+new URLSearchParams(Object.entries(filters).filter(([,value])=>!!value)).toString()} address={address} chooseBlock={chooseBlock}
           resetCount={mapReset}
           onSearchFocus={() => expand(false)}
           onSearch={() => {pick(undefined);
@@ -405,7 +405,7 @@ function App() {
           >
             <i />
           </button>
-          {address?<BlockPanel address={address} back={()=>pick(undefined)} toggle={()=>expand(!expanded)}/>:rental ? (
+          {address?<BlockPanel rental={rental} rent={rent} address={address} back={()=>pick(undefined)} toggle={()=>expand(!expanded)}/>:rental ? (
             <RentPanel
               rent={rent}
               town={town}
@@ -574,7 +574,7 @@ function App() {
           <footer>
             <span>
               <CircleCheck />
-              {rental
+              {address?"Sales & rent approvals":rental
                 ? "HDB whole-flat monthly rents"
                 : "Registered resale transactions"}
               {latest && <span className="through">· {latest}</span>}
@@ -649,8 +649,7 @@ function App() {
           <MapPin size={16} /> Zoom to street level for HDB blocks. Sale markers follow the filters. Select a block for its full recorded history. Coordinates are approximate.
         </p>
         <p>
-          Search zooms to an approximate place. Sales and medians remain grouped
-          by HDB town. The local directory includes{" "}
+          Search zooms to an approximate place. Individual <a href="https://data.gov.sg/datasets/d_c9f57187485a850908655db0e8cfe651/view">rental approvals</a> are indicative owner declarations. The local directory includes{" "}
           <a href="https://data.gov.sg/datasets/d_8594ae9ff96d0c708bc2af633048edfb/view">
             URA neighbourhoods
           </a>

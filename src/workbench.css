@@ -1,3 +1,10 @@
+.historyTabs{display:flex;gap:4px;background:#f1f5f6;border-radius:8px;padding:4px;margin:12px 18px;flex:none}
+.historyTabs button{flex:1;min-height:34px;font-size:13px}
+.historyTabs button[aria-pressed=true]{background:white;color:var(--primary);border-radius:6px;box-shadow:0 1px 4px #16263722}
+.benchmark{margin:4px 20px 16px;padding:14px;background:#eef8f6;color:var(--primary);font-size:12px;border-radius:10px;display:grid;gap:4px}
+.benchmark strong{font-size:22px}
+.sourceNote{font-size:12px;color:var(--sub);margin:9px 20px}
+@media(max-width:760px){aside:not(.expanded) .historyTabs{display:none}}
 .blockPin{background:var(--tone);color:white;box-shadow:0 2px 6px #11253744;border:1.5px solid white;border-radius:22px;display:grid;place-items:center;font:bold 12px var(--heading)}
 .blockPin.dot{border-radius:50%;border-width:2px}
 .blockPin.active,.blockPin:hover{outline:3px solid #14263a}

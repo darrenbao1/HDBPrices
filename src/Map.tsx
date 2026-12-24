@@ -83,8 +83,8 @@ export default function TownMap({
   const [place, setPlace] = useState<Place>();
   const [version, setVersion] = useState(0);
  const [street,setStreet]=useState(false);
- const zoomed=street&&!rental;
- const blocks=useResource<Block[]>(zoomed?'/api/results?scope=blocks&'+blockQuery:'');
+ const zoomed=street;
+ const blocks=useResource<Block[]>(zoomed&&blockQuery?blockQuery:'');
  useEffect(()=>{if(!map)return;const update=()=>setStreet(map.getZoom()>=15);update();map.on('zoomend',update);return ()=>{map.off('zoomend',update)}},[map]);
   const searching = useRef(false);
   function locate(target?: Place) {
@@ -184,7 +184,7 @@ export default function TownMap({
     if (!map) return;
     const group = L.layerGroup().addTo(map);
     const draw = () => {
-      group.clearLayers();if(zoomed){if(blocks.data)drawBlocks(map,group,blocks.data,chooseBlock,address);return}
+      group.clearLayers();if(zoomed){if(blocks.data)drawBlocks(map,group,blocks.data,chooseBlock,rental,address);return}
       const small = map.getSize().x < 630;
       const w = small ? 45 : 62,
         h = small ? 22 : 29;
@@ -278,12 +278,12 @@ export default function TownMap({
         >
           <LocateFixed />
         </button>
-{!rental&&<button className="street" aria-label="Block map" title="Zoom to HDB blocks" aria-pressed={zoomed} onClick={()=>map&&(zoomed?overview():map.flyTo(centres[selected]??map.getCenter(),16,{duration:.5}))}><Building2/></button>}
+{<button className="street" aria-label="Block map" title="Zoom to HDB blocks" aria-pressed={zoomed} onClick={()=>map&&(zoomed?overview():map.flyTo(centres[selected]??map.getCenter(),16,{duration:.5}))}><Building2/></button>}
       </div>
-      {zoomed&&(!blocks.data||!blocks.data.length)&&<button className="blockNote" onClick={blocks.retry}>{blocks.failed?"Retry loading blocks":!blocks.data?"Loading blocks…":"No sales for these filters"}</button>}
+      {zoomed&&(!blocks.data||!blocks.data.length)&&<button className="blockNote" onClick={blocks.retry}>{blocks.failed?"Retry loading blocks":!blocks.data?"Loading blocks…":rental?"No block rents for this period":"No sales for these filters"}</button>}
       {rental ? (
         <div className="legend rentLegend">
-          <strong>Median monthly rent</strong>
+          <strong>{zoomed?"Block · Monthly rent":"Median monthly rent"}</strong>
           <span>
             <i className="teal" />
             Under $3,100

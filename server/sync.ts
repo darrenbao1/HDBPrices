@@ -3,16 +3,17 @@ import { from as copyFrom } from "pg-copy-streams";
 import { pipeline } from "node:stream/promises";
 import { readFile } from "node:fs/promises";
 import { createReadStream } from "node:fs";
-import { official, rentalSource, type Source } from "./source.ts";
+import { official, leaseSource, rentalSource, type Source } from "./source.ts";
 
 export const feeds = {
   sales: { source: official, meta: "snapshot", period: "month" },
+  leases:{source:leaseSource,meta:"lease_snapshot",period:"rent_approval_date"},
   rents: { source: rentalSource, meta: "rent_snapshot", period: "quarter" },
 };
 export type Feed = keyof typeof feeds;
 
 export async function migrate(client: pg.Client) {
-  for (const file of ["001_snapshot.sql", "002_rents.sql","003_blocks.sql"]) {
+  for (const file of ["001_snapshot.sql", "002_rents.sql","003_blocks.sql","004_leases.sql"]) {
     await client.query(
       await readFile(new URL("../migrations/" + file, import.meta.url), "utf8"),
     );
@@ -108,4 +109,4 @@ export async function refresh(tables: Feed[]) {
   if (failures.length) throw Error("Failed feeds: " + failures.join(", "));
 }
 
-if (import.meta.main) await refresh(["sales", "rents"]);
+if (import.meta.main) await refresh(["sales", "rents","leases"]);

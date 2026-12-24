@@ -28,7 +28,10 @@ app.get("/api/block/:postal",async(req,res)=>{
  const result=await pool.query(`SELECT month,town,flat_type,storey_range,remaining_lease,
  floor_area_sqm::float area, resale_price::float price FROM sales JOIN blocks USING(block,street_name)
  WHERE postal=$1 ORDER BY month DESC,flat_type,storey_range,resale_price`,[req.params.postal]);
- res.json({sales:result.rows});
+ const rental=await pool.query(`SELECT rent_approval_date AS month,town,flat_type,monthly_rent price
+FROM leases JOIN blocks USING(block,street_name) WHERE postal=$1 ORDER BY rent_approval_date DESC,flat_type,monthly_rent`,[req.params.postal]);
+const meta=await pool.query('SELECT latest,synced FROM lease_snapshot');
+res.json({sales:result.rows,leases:rental.rows,leaseMeta:meta.rows[0]});
 });
 app.get("/api/rents", async (req, res) => {
   const { quarter } = req.query;
@@ -67,6 +70,18 @@ app.get("/api/rents", async (req, res) => {
     if (!data) return res.status(202).json({ loading: true });
     if (!data.quarters.includes(data.quarter))
       return res.status(404).json({ error: "No data for quarter" });
+    if(req.query.scope==="blocks"){
+      const type=req.query.type;
+      if(typeof type!=="string"||!/^([1-5]-RM|EXEC)$/.test(type))return res.sendStatus(400);
+      const q=data.quarter;
+      const date=(n:number)=>q.slice(0,4)+"-"+String((Number(q.at(-1))-1)*3+n).padStart(2,"0");
+      const rows=await pool.query(`SELECT postal,block,street_name,lat,lng,count(*)::int total,count(*)::int matched,
+        percentile_cont(.5) WITHIN GROUP(ORDER BY monthly_rent) median
+        FROM leases JOIN blocks USING(block,street_name)
+        WHERE flat_type=$1 AND rent_approval_date BETWEEN $2 AND $3
+        GROUP BY postal,block,street_name,lat,lng ORDER BY postal`,[type==="EXEC"?"EXECUTIVE":type.replace("RM","ROOM"),date(1),date(3)]);
+      return res.json(rows.rows);
+    }
     res.json(data);
   } catch (e) {
     if ((e as pg.DatabaseError).code === "42P01")

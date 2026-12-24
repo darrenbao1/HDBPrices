@@ -32,6 +32,19 @@ await page.waitForTimeout(900);
 await el('.blockPin:not(.dot)').first().click();
 await el(".sale").first().waitFor();
 console.log('Stage 1 passed');}
+if(stage===2||!stage){
+await home();
+await search.fill("161046");await click("#place-0");
+await click(".historyTabs button:last-child");
+await el(".rentals .rentLine").first().waitFor();
+assert.equal(await el(".rentals .rentLine").count(),(await get('/api/block/161046')).leases.length);
+assert.match(await el('.benchmark').innerText(),/Bukit Merah/);
+await click(".modes button:last-child");
+await el('[aria-label="Flat type"]').selectOption("3-RM");
+await el('.benchmark').filter({hasText:"3-RM"}).waitFor();
+assert.ok((await get('/api/rents?scope=blocks&type=4-RM&quarter=2026-Q3')).length>500);
+await click(".historyTabs button:first-child");await el('.sale').first().waitFor();
+console.log('Stage 2 passed');}
 // more
 assert.deepEqual(errors,[]);
 }finally{await browser.close()}
