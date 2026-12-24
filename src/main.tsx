@@ -1,3 +1,5 @@
+import {BlockPanel,type Address} from "./Blocks";
+import "./workbench.css";
 import { Spark } from "./Spark";
 import { useRent, RentPanel, RentFilters, quarterLabel } from "./Rent";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -40,8 +42,10 @@ const empty: Stats[] = [];
 function App() {
   const [rental, changeMode] = useState(false);
   const rent = useRent(rental);
+  const [address,pick]=useState<Address>();
+ const chooseBlock=useCallback((a:Address)=>{pick(a);expand(true);select("");},[]);
   function switchView(next: boolean) {
-    changeMode(next);
+    changeMode(next);pick(undefined);
     open("");
     toggle(false);
   }
@@ -63,13 +67,13 @@ function App() {
     ? rent.data && quarterLabel(rent.data.latest)
     : data && date(data.latest);
   const choose = useCallback((t: string) => {
-    select(t);
+    pick(undefined);select(t);
     expand(true);
     open("");
     toggle(false);
   }, []);
   const reset = () => {
-    resetMap((v) => v + 1);
+    pick(undefined);resetMap((v) => v + 1);
     set(defaults);
     expand(false);
     select("");
@@ -379,10 +383,10 @@ function App() {
         </>
       )}
       <main className={rental ? "rental" : limited ? "limited" : ""}>
-        <TownMap
+        <TownMap blockQuery={new URLSearchParams(Object.entries(filters).filter(([,value])=>!!value)).toString()} address={address} chooseBlock={chooseBlock}
           resetCount={mapReset}
           onSearchFocus={() => expand(false)}
-          onSearch={() => {
+          onSearch={() => {pick(undefined);
             expand(false);
             select("");
           }}
@@ -401,7 +405,7 @@ function App() {
           >
             <i />
           </button>
-          {rental ? (
+          {address?<BlockPanel address={address} back={()=>pick(undefined)} toggle={()=>expand(!expanded)}/>:rental ? (
             <RentPanel
               rent={rent}
               town={town}
@@ -560,7 +564,7 @@ function App() {
             </>
           )}
           <button className="viewResults" onClick={() => expand(true)}>
-            {town
+            {address?"View block history":town
               ? rental
                 ? "View rent details"
                 : "View recent sales"
@@ -642,7 +646,7 @@ function App() {
           </>
         )}
         <p>
-          <MapPin size={16} /> Markers show approximate town locations.
+          <MapPin size={16} /> Zoom to street level for HDB blocks. Sale markers follow the filters. Select a block for its full recorded history. Coordinates are approximate.
         </p>
         <p>
           Search zooms to an approximate place. Sales and medians remain grouped

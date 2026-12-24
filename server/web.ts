@@ -17,6 +17,19 @@ app.get("/health", async (_, res) => {
 });
 
 const month = /^20\d\d-(0[1-9]|1[0-2])$/;
+app.get("/api/address",async(req,res)=>{
+ const q=req.query.q;
+ if(typeof q!=="string"||q.length<2||q.length>80)return res.json([]);
+ const result=await pool.query(`SELECT * FROM blocks WHERE starts_with(postal,$1) OR strpos(block||' '||street_name,upper($1))>0
+ ORDER BY (postal=$1) DESC,starts_with(block||' '||street_name,upper($1)) DESC, length(street_name),postal LIMIT 6`,[q]);
+ res.json(result.rows);
+});
+app.get("/api/block/:postal",async(req,res)=>{
+ const result=await pool.query(`SELECT month,town,flat_type,storey_range,remaining_lease,
+ floor_area_sqm::float area, resale_price::float price FROM sales JOIN blocks USING(block,street_name)
+ WHERE postal=$1 ORDER BY month DESC,flat_type,storey_range,resale_price`,[req.params.postal]);
+ res.json({sales:result.rows});
+});
 app.get("/api/rents", async (req, res) => {
   const { quarter } = req.query;
   if (
@@ -98,6 +111,15 @@ app.get("/api/results", async (req, res) => {
     const where =
       "month BETWEEN $1 AND $2 AND ($3::text IS NULL OR flat_type=$3)";
     const values = [start, end, type === "all" ? null : type, budget ?? null];
+    if(req.query.scope==="blocks"){
+      const blocks=await db.query(`
+      SELECT postal,block,street_name,lat,lng,count(*)::int total,
+        count(*) FILTER(WHERE $4::numeric IS NULL OR resale_price<=$4)::int matched,
+        percentile_cont(.5) WITHIN GROUP (ORDER BY resale_price) median
+      FROM sales JOIN blocks USING(block,street_name) WHERE ${where}
+      GROUP BY postal,block,street_name,lat,lng ORDER BY postal`,values);
+      return res.json(blocks.rows);
+    }
     // Budget affects the numerator and recent sales only, never the medians.
     const result = await db.query<Stats & { month: string | null }>(
       `

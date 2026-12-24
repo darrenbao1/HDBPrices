@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import { LocateFixed, Minus, Plus } from "lucide-react";
+import {drawBlocks,useResource,type Address,type Block} from "./Blocks";
+import {Building2, LocateFixed, Minus, Plus } from "lucide-react";
 import { centres, nameOf, tier, rentTier } from "./towns";
 type Stats = {
   town: string | null;
@@ -65,7 +66,7 @@ export default function TownMap({
   limited,
   onSearchFocus,
   onSearch,
-  resetCount,
+  resetCount,blockQuery,chooseBlock,address,
 }: {
   towns: Stats[];
   selected: string;
@@ -74,20 +75,24 @@ export default function TownMap({
   limited: boolean;
   onSearchFocus: () => void;
   onSearch: () => void;
-  resetCount: number;
+  resetCount: number;blockQuery:string;chooseBlock:(b:Address)=>void;address?:Address;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<L.Map>();
   const [error, setError] = useState(false);
   const [place, setPlace] = useState<Place>();
   const [version, setVersion] = useState(0);
+ const [street,setStreet]=useState(false);
+ const zoomed=street&&!rental;
+ const blocks=useResource<Block[]>(zoomed?'/api/results?scope=blocks&'+blockQuery:'');
+ useEffect(()=>{if(!map)return;const update=()=>setStreet(map.getZoom()>=15);update();map.on('zoomend',update);return ()=>{map.off('zoomend',update)}},[map]);
   const searching = useRef(false);
   function locate(target?: Place) {
     if (!map) return;
     searching.current = !!target;
     setPlace(target);
     if (target) {
-      onSearch();
+      onSearch();if(target.address)chooseBlock(target.address);
       const reduce = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
       ).matches;
@@ -179,7 +184,7 @@ export default function TownMap({
     if (!map) return;
     const group = L.layerGroup().addTo(map);
     const draw = () => {
-      group.clearLayers();
+      group.clearLayers();if(zoomed){if(blocks.data)drawBlocks(map,group,blocks.data,chooseBlock,address);return}
       const small = map.getSize().x < 630;
       const w = small ? 45 : 62,
         h = small ? 22 : 29;
@@ -236,12 +241,12 @@ export default function TownMap({
       }
     };
     draw();
-    map.on("zoomend resize", draw);
+    map.on("zoomend resize moveend", draw);
     return () => {
-      map.off("zoomend resize", draw);
+      map.off("zoomend resize moveend", draw);
       group.remove();
     };
-  }, [map, towns, selected, choose, limited, rental]);
+  }, [map, towns, selected, choose, limited, rental,zoomed,blocks.data,address,chooseBlock]);
   return (
     <section className="map" aria-label="Singapore town medians">
       <div ref={ref} className="canvas" />
@@ -273,7 +278,9 @@ export default function TownMap({
         >
           <LocateFixed />
         </button>
+{!rental&&<button className="street" aria-label="Block map" title="Zoom to HDB blocks" aria-pressed={zoomed} onClick={()=>map&&(zoomed?overview():map.flyTo(centres[selected]??map.getCenter(),16,{duration:.5}))}><Building2/></button>}
       </div>
+      {zoomed&&(!blocks.data||!blocks.data.length)&&<button className="blockNote" onClick={blocks.retry}>{blocks.failed?"Retry loading blocks":!blocks.data?"Loading blocks…":"No sales for these filters"}</button>}
       {rental ? (
         <div className="legend rentLegend">
           <strong>Median monthly rent</strong>
@@ -296,7 +303,7 @@ export default function TownMap({
         </div>
       ) : (
         <div className="legend">
-          <strong>Median resale price</strong>
+          <strong>{zoomed?"Block · Median price":"Median resale price"}</strong>
           <span>
             <i className="teal" />
             Under $600k

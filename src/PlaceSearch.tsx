@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { Search, MapPin, X } from "lucide-react";
 import places from "./places.json";
 
-export type Place = (typeof places)[number];
+import {useResource,type Address} from "./Blocks";
+import {nameOf} from "./towns";
+export type Place = (typeof places)[number]&{address?:Address};
 
 const aliases: Record<string, string> = {
   amk: "Ang Mo Kio",
@@ -77,7 +79,11 @@ export default function PlaceSearch({
   const [text, setText] = useState(selected?.name ?? "");
   const [show, setShow] = useState(false);
   const [active, setActive] = useState(0);
-  const results = matches(text);
+  const [query,setQuery]=useState("");
+useEffect(()=>{const timer=setTimeout(()=>setQuery(text.trim()),180);return ()=>clearTimeout(timer)},[text]);
+const {data}=useResource<Address[]>(show&&query.length>=2?"/api/address?q="+encodeURIComponent(query):"");
+const results:Place[]=[...matches(text),...(query===text.trim()?data??[]:[]).map(a=>({name:a.block+' '+nameOf(a.street_name),category:'HDB block · '+a.postal,lat:a.lat,lng:a.lng,zoom:17,address:a}))];
+const indexActive=active<results.length?active:0;
   const open = show && !!text.trim();
   useEffect(() => {
     if (open) list.current?.scrollTo(0, 0);
@@ -107,7 +113,7 @@ export default function PlaceSearch({
           spellCheck={false}
           role="combobox"
           aria-label="Search Singapore places"
-          placeholder="Search Singapore places or MRT"
+          placeholder="Search places, MRT or HDB blocks"
           enterKeyHint="search"
           aria-expanded={open}
           aria-controls="place-suggestions"
@@ -136,7 +142,7 @@ export default function PlaceSearch({
             }
             if (e.key === "Enter") {
               e.preventDefault();
-              if (results[active]) choose(results[active]);
+              if (results[indexActive]) choose(results[indexActive]);
               else setShow(true);
             }
             if (

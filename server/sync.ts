@@ -2,6 +2,7 @@ import pg from "pg";
 import { from as copyFrom } from "pg-copy-streams";
 import { pipeline } from "node:stream/promises";
 import { readFile } from "node:fs/promises";
+import { createReadStream } from "node:fs";
 import { official, rentalSource, type Source } from "./source.ts";
 
 export const feeds = {
@@ -11,10 +12,14 @@ export const feeds = {
 export type Feed = keyof typeof feeds;
 
 export async function migrate(client: pg.Client) {
-  for (const file of ["001_snapshot.sql", "002_rents.sql"]) {
+  for (const file of ["001_snapshot.sql", "002_rents.sql","003_blocks.sql"]) {
     await client.query(
       await readFile(new URL("../migrations/" + file, import.meta.url), "utf8"),
     );
+  }
+  if(!(await client.query("SELECT 1 FROM blocks LIMIT 1")).rowCount){
+    await pipeline(createReadStream(new URL("../migrations/blocks.csv",import.meta.url)),
+      client.query(copyFrom("COPY blocks FROM STDIN WITH (FORMAT CSV, HEADER MATCH)")));
   }
 }
 
