@@ -45,6 +45,20 @@ await el('.benchmark').filter({hasText:"3-RM"}).waitFor();
 assert.ok((await get('/api/rents?scope=blocks&type=4-RM&quarter=2026-Q3')).length>500);
 await click(".historyTabs button:first-child");await el('.sale').first().waitFor();
 console.log('Stage 2 passed');}
+if(stage===3||!stage){
+await home();
+const before=await get("/api/results");
+await el('[aria-label="Maximum PSF"]').selectOption("850");
+const loaded=page.waitForResponse(r=>r.url().includes('lease=85')&&r.ok());
+await el('[aria-label="Remaining lease"]').selectOption("85");
+const after=await(await loaded).json();
+assert.ok(after.all.total>0&&after.all.total<before.all.total);
+const town=await get('/api/results?psf=850&lease=85&town=TAMPINES');
+assert.ok(town.recent.length&&town.recent.every(s=>s.price*.09290304/s.area<850&&parseInt(s.remaining_lease)>=85));
+const groups=await get('/api/results?scope=blocks&psf=850&lease=85');
+assert.equal(groups.reduce((a,b)=>a+b.total,0),after.all.total);
+await el('.metrics').filter({hasText:after.all.total.toLocaleString("en-SG")}).waitFor();
+console.log('Stage 3 passed');}
 // more
 assert.deepEqual(errors,[]);
 }finally{await browser.close()}

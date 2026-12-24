@@ -1,3 +1,4 @@
+import {psf} from "./metrics";
 import {BlockPanel,type Address} from "./Blocks";
 import "./workbench.css";
 import { Spark } from "./Spark";
@@ -36,7 +37,7 @@ const date = (m: string) =>
     timeZone: "Asia/Singapore",
   });
 const flat = (t: string) => (t.includes(" ROOM") ? t[0] + "-room" : nameOf(t));
-const defaults = { type: "4 ROOM", months: "12", from: "", to: "", budget: "" };
+const defaults = { type: "4 ROOM", months: "12", from: "", to: "", budget: "",psf:"",lease:"" };
 const empty: Stats[] = [];
 
 function App() {
@@ -366,7 +367,12 @@ function App() {
                 </form>
               )}
             </div>
-            <button className="reset" onClick={reset}>
+            {(["psf","lease"] as const).map(key=><div className="field extra" key={key}><b>{key==="psf"?(filters.psf?"< $"+filters.psf+" psf":"All PSF"):(filters.lease?filters.lease+"+ yrs":"Any lease")}</b><ChevronDown/>
+<select aria-label={key==="psf"?"Maximum PSF":"Remaining lease"} value={filters[key]} onChange={e=>set({...filters,[key]:e.target.value})}>
+<option value="">{key==="psf"?"All PSF":"Any lease"}</option>
+{(key==="psf"?[500,650,750,850,950,1050,1200,1500]:[40,50,60,65,70,75,80,85,90,95]).map(n=><option value={n} key={n}>{key==="psf"?"Under $"+n+" psf":n+"+ years"}</option>)}
+</select></div>)}
+<button className="reset" onClick={reset}>
               <RotateCcw />
               Reset
             </button>
@@ -405,7 +411,7 @@ function App() {
           >
             <i />
           </button>
-          {address?<BlockPanel rental={rental} rent={rent} address={address} back={()=>pick(undefined)} toggle={()=>expand(!expanded)}/>:rental ? (
+          {address?<BlockPanel cap={filters.psf} years={filters.lease} rental={rental} rent={rent} address={address} back={()=>pick(undefined)} toggle={()=>expand(!expanded)}/>:rental ? (
             <RentPanel
               rent={rent}
               town={town}
@@ -441,7 +447,7 @@ function App() {
                     <div className="metrics">
                       <div>
                         <span>{town ? "Town" : "Islandwide"} median</span>
-                        <strong>{price(stats.median)}</strong>
+                        <strong>{price(stats.median)}</strong><small>{price(Math.round(stats.psf))} /sq ft</small>
                       </div>
                       <div>
                         <span>Transactions</span>
@@ -525,7 +531,7 @@ function App() {
                             </div>
                             <div>
                               <small>
-                                {flat(s.flat_type)} · {s.area} m² · Floors{" "}
+                                {flat(s.flat_type)} · {s.area} m² · {price(Math.round(psf(s.price,s.area)))} psf · Floors{" "}
                                 {s.storey_range.replace(" TO ", "–")}
                               </small>
                               <small>{date(s.month)}</small>

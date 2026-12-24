@@ -1,3 +1,4 @@
+import {psf,qualifies} from "./metrics";
 import {useState,useEffect} from 'react';
 import L from 'leaflet';
 import {ArrowLeft,ChevronDown} from 'lucide-react';
@@ -52,8 +53,9 @@ export function drawBlocks(map:L.Map,group:L.LayerGroup,blocks:Block[],choose:(b
  }
 }
 
-export function BlockPanel({address,back,toggle,rental,rent}:{rental:boolean;rent:ReturnType<typeof useRent>;address:Address;back:()=>void;toggle:()=>void}){
+export function BlockPanel({address,back,toggle,rental,rent,cap,years}:{cap:string;years:string;rental:boolean;rent:ReturnType<typeof useRent>;address:Address;back:()=>void;toggle:()=>void}){
  const {data,failed,retry}=useResource<History>('/api/block/'+address.postal);
+ const sales=data?.sales.filter(s=>qualifies(s,cap,years))??[];
  const [rentTab,tab]=useState(rental);
  useEffect(()=>tab(rental),[rental]);
  const town=data?.sales[0]?.town??data?.leases[0]?.town;
@@ -71,11 +73,11 @@ export function BlockPanel({address,back,toggle,rental,rent}:{rental:boolean;ren
  <p className="sourceNote">Owner-declared monthly rents · {data?.leaseMeta?"Through "+data.leaseMeta.latest:"Awaiting first sync"}</p>
  {failed?<button onClick={retry}>Retry</button>:!data?"Loading…":!data.leases.length?<p className="notice">No rent records for this block.</p>:data.leases.map((r,i)=><div className="rentLine" key={i}>{r.month} · {nameOf(r.flat_type)}<b>{money(r.price)} /mo</b></div>)}
  </div>:<>
- <div className="toolbar">Resale history · All dates <small>{data?.sales.length} sales</small></div>
+ <div className="toolbar">Resale history · All dates <small>{sales.length} sales</small></div>
  <div className="list" key={address.postal}>
- {failed?<button className="notice" onClick={retry}>Retry loading history</button>:!data?<div className="notice">Loading records…</div>:!data.sales.length?<p className="notice">No registered sales for this block.</p>:data.sales.map((s,i)=><div className="sale" key={i}>
+ {failed?<button className="notice" onClick={retry}>Retry loading history</button>:!data?<div className="notice">Loading records…</div>:!sales.length?<p className="notice">No sales for this block with these PSF and lease filters.</p>:sales.map((s,i)=><div className="sale" key={i}>
   <div><b>{s.month} · {nameOf(s.flat_type)}</b><b>{money(s.price)}</b></div>
-  <div><small>{s.area} m² · Floors {s.storey_range.replace(' TO ','–')}</small><small>{s.remaining_lease} left</small></div>
+  <div><small>{s.area} m² · {money(Math.round(psf(s.price,s.area)))} psf · Floors {s.storey_range.replace(' TO ','–')}</small><small>{s.remaining_lease} left</small></div>
  </div>)}
  </div></>}
  </>

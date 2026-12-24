@@ -91,10 +91,11 @@ app.get("/api/rents", async (req, res) => {
 });
 app.get("/api/results", async (req, res) => {
   res.set("Cache-Control", "no-store");
-  const { type = "4 ROOM", budget, town, from, to, months = "12" } = req.query;
+  const { type = "4 ROOM", budget, psf, lease, town, from, to, months = "12" } = req.query;
   if (
     typeof type !== "string" ||
     (type !== "all" && !types.includes(type)) ||
+    [psf,lease].some(n=>n!==undefined&&(typeof n!=="string"||!/^[1-9]\d{0,3}$/.test(n)))||
     (budget !== undefined &&
       (typeof budget !== "string" || !/^[1-9]\d{0,7}$/.test(budget))) ||
     (town !== undefined && (typeof town !== "string" || town.length > 60)) ||
@@ -124,8 +125,8 @@ app.get("/api/results", async (req, res) => {
     const start = from ?? (months === "all" ? meta.earliest : meta.start);
     const end = to ?? meta.latest;
     const where =
-      "month BETWEEN $1 AND $2 AND ($3::text IS NULL OR flat_type=$3)";
-    const values = [start, end, type === "all" ? null : type, budget ?? null];
+      "month BETWEEN $1 AND $2 AND ($3::text IS NULL OR flat_type=$3) AND ($5::numeric IS NULL OR resale_price*0.09290304 < $5*floor_area_sqm) AND ($6::int IS NULL OR split_part(remaining_lease,\x27 \x27,1)::int >= $6)";
+    const values = [start, end, type === "all" ? null : type, budget ?? null,psf??null,lease??null];
     if(req.query.scope==="blocks"){
       const blocks=await db.query(`
       SELECT postal,block,street_name,lat,lng,count(*)::int total,
@@ -140,7 +141,7 @@ app.get("/api/results", async (req, res) => {
       `
       SELECT town,month,count(*)::int AS total,
         count(*) FILTER(WHERE $4::numeric IS NULL OR resale_price<=$4)::int AS matched,
-        percentile_cont(0.5) WITHIN GROUP (ORDER BY resale_price) AS median
+        percentile_cont(0.5) WITHIN GROUP (ORDER BY resale_price) AS median,percentile_cont(.5) WITHIN GROUP(ORDER BY resale_price*0.09290304/floor_area_sqm) AS psf
       FROM sales WHERE ${where}
       GROUP BY GROUPING SETS ((), (town), (town,month))
       ORDER BY town,month`,
@@ -157,9 +158,9 @@ app.get("/api/results", async (req, res) => {
       ? (
           await db.query(
             `
-      SELECT month,block,street_name,storey_range,flat_type,
+      SELECT month,block,street_name,storey_range,flat_type,remaining_lease,
         floor_area_sqm::float AS area,resale_price::float AS price
-      FROM sales WHERE ${where} AND ($4::numeric IS NULL OR resale_price<=$4) AND town=$5
+      FROM sales WHERE ${where} AND ($4::numeric IS NULL OR resale_price<=$4) AND town=$7
       ORDER BY month DESC,street_name,block,storey_range,resale_price LIMIT 30`,
             [...values, town],
           )
