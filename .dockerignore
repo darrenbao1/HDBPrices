@@ -2,6 +2,9 @@
 !package*.json
 !tsconfig.json
 !index.html
+!public
+!scripts/build-worker.mjs
+!scripts/service-worker.js
 !src
 !server
 !migrations

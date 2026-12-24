@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useOffline, useRefresh } from "./snapshots";
 import { distance } from "./metrics";
 import { type NearbyBlock, rangeText } from "./Nearby";
 import { Layers } from "./Layers";
@@ -61,7 +62,12 @@ function layout(map: L.Map, towns: Stats[], small: boolean) {
   return labels;
 }
 
+const tileUrl = (dark: boolean) =>
+  "https://www.onemap.gov.sg/maps/tiles/" +
+  (dark ? "Night" : "Default") +
+  "/{z}/{x}/{y}.png";
 export default function TownMap({
+  dark,
   towns,
   selected,
   choose,
@@ -77,6 +83,7 @@ export default function TownMap({
   chooseBlock,
   address,
 }: {
+  dark: boolean;
   towns: Stats[];
   selected: string;
   choose: (town: string) => void;
@@ -92,8 +99,19 @@ export default function TownMap({
   chooseBlock: (b: Address) => void;
   address?: Address;
 }) {
+  const offline = useOffline();
+  const refresh = useRefresh();
+  const baseLayer = useRef<L.TileLayer | null>(null);
+
   const ref = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<L.Map>();
+  // Re-adding lets Leaflet round the fractional viewport zoom to a valid XYZ level.
+  // setUrl's default redraw uses the fractional level directly.
+  useEffect(() => {
+    if (map && baseLayer.current) {
+      baseLayer.current.remove().setUrl(tileUrl(dark), true).addTo(map);
+    }
+  }, [dark, refresh, map]);
   const [error, setError] = useState(false);
   const [place, setPlace] = useState<Place>();
   const [version, setVersion] = useState(0);
@@ -131,7 +149,7 @@ export default function TownMap({
     if (!map || !place || !radius) return;
     const ring = L.circle(place, {
       radius,
-      color: "#00786c",
+      color: "var(--trend)",
       weight: 2,
       fillOpacity: 0.07,
       dashArray: "7 6",
@@ -194,22 +212,19 @@ export default function TownMap({
       attributionControl: false,
     });
     L.control.attribution({ prefix: false }).addTo(m);
-    const tiles = L.tileLayer(
-      "https://www.onemap.gov.sg/maps/tiles/Default/{z}/{x}/{y}.png",
-      {
-        tileSize: 128,
-        zoomOffset: 1,
-        minZoom: 10,
-        maxZoom: 18,
-        attribution:
-          '<img src="https://www.onemap.gov.sg/web-assets/images/logo/om_logo.png" style="height:20px;width:20px;"/>&nbsp;<a href="https://www.onemap.gov.sg/" target="_blank" rel="noopener noreferrer">OneMap</a>&nbsp;&copy;&nbsp;contributors&nbsp;&#124;&nbsp;<a href="https://www.sla.gov.sg/" target="_blank" rel="noopener noreferrer">Singapore Land Authority</a>',
-      },
-    );
+    const tiles = L.tileLayer(tileUrl(dark), {
+      tileSize: 128,
+      zoomOffset: 1,
+      minZoom: 10,
+      maxZoom: 18,
+      attribution:
+        '<img src="https://www.onemap.gov.sg/web-assets/images/logo/om_logo.png" style="height:20px;width:20px;"/>&nbsp;<a href="https://www.onemap.gov.sg/" target="_blank" rel="noopener noreferrer">OneMap</a>&nbsp;&copy;&nbsp;contributors&nbsp;&#124;&nbsp;<a href="https://www.sla.gov.sg/" target="_blank" rel="noopener noreferrer">Singapore Land Authority</a>',
+    });
     tiles
       .on("tileerror", () => setError(true))
       .on("tileload", () => setError(false));
     fit(m);
-    tiles.addTo(m);
+    baseLayer.current = tiles;
     setMap(m);
     const obs = new ResizeObserver(() => {
       m.invalidateSize();
@@ -463,8 +478,12 @@ export default function TownMap({
           </span>
         </div>
       )}
-      {error && (
-        <div className="tileError">Some OneMap tiles are unavailable</div>
+      {offline ? (
+        <div className="tilesOffline">Offline · Map tiles may be missing</div>
+      ) : (
+        error && (
+          <div className="tileError">Some OneMap tiles are unavailable</div>
+        )
       )}
     </section>
   );

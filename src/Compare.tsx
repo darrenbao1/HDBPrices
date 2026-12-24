@@ -14,7 +14,7 @@ export type Summary = {
 export const flatOptions = ["1-RM", "2-RM", "3-RM", "4-RM", "5-RM", "EXEC"];
 export const prettyType = (t: string) =>
   t === "EXEC" ? "Executive" : t[0] + "-room";
-const colors = ["#00786c", "#215bd5", "#763aca"];
+const colors = ["var(--trend)", "var(--series-blue)", "var(--series-purple)"];
 const metrics = { sale: "Resale", psf: "PSF", rent: "Rent" };
 type Metric = keyof typeof metrics;
 export function Compare({
@@ -118,7 +118,11 @@ export function Compare({
         >
           {[high, (low + high) / 2, low].map((v, i) => (
             <g key={i}>
-              <path d={"M52 " + y(v) + "H310"} stroke="#d9e5e2" />
+              <path
+                d={"M52 " + y(v) + "H310"}
+                stroke="var(--line)"
+                strokeDasharray="4 3"
+              />
               <text x={0} y={y(v) + 3}>
                 {fmt(v)}
               </text>
@@ -126,7 +130,7 @@ export function Compare({
           ))}
           <path
             d={"M" + x(index) + " 8V139"}
-            stroke="#6b7981"
+            stroke="var(--sub)"
             strokeDasharray="3 3"
           />
           {values.map((series, i) => (
@@ -150,7 +154,7 @@ export function Compare({
                       cx={x(j)}
                       cy={y(v)}
                       r={j === index ? 4 : 1.7}
-                      fill={j === index ? "white" : colors[i]}
+                      fill={j === index ? "var(--surface)" : colors[i]}
                       strokeWidth="2"
                     />
                   </g>

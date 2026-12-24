@@ -5,7 +5,7 @@
   font:
     14px "Instrument Sans Variable",
     sans-serif;
-  color: #122439;
+  color: var(--ink);
   --primary: #00685e;
   --line: #e1e7ea;
   --sub: #58697b;
@@ -76,7 +76,7 @@ nav {
   align-items: center;
   padding: 0 26px;
   border-bottom: 1px solid var(--line);
-  background: white;
+  background: var(--surface);
   flex: none;
   gap: 12px;
 }
@@ -87,7 +87,7 @@ header {
   width: 36px;
   height: 36px;
   border-radius: 9px;
-  background: var(--primary);
+  background: var(--action);
   padding: 5px;
 }
 .fresh,
@@ -139,11 +139,11 @@ nav {
   gap: 10px;
 }
 .field {
-  border: 1px solid #d6dee2;
+  border: 1px solid var(--border);
   box-shadow: 0 1px 2px #16263707;
   border-radius: 8px;
   position: relative;
-  background: white;
+  background: var(--surface);
 }
 .field:first-child,
 .field > button {
@@ -192,7 +192,7 @@ select {
 }
 .pop {
   position: absolute;
-  background: white;
+  background: var(--surface);
   z-index: 10;
   top: calc(100% + 6px);
   left: 0;
@@ -225,11 +225,11 @@ select {
 }
 .pop button:hover,
 .row:hover {
-  background: #eff9f7;
+  background: var(--highlight);
 }
 .pop .apply {
   color: white;
-  background: var(--primary);
+  background: var(--action);
   justify-content: center;
 }
 .pop .apply:hover,
@@ -248,7 +248,7 @@ aside {
   width: clamp(385px, 29vw, 445px);
   display: flex;
   flex-direction: column;
-  background: white;
+  background: var(--surface);
   box-shadow: 2px 0 10px #13283c10;
   position: relative;
   z-index: 2;
@@ -269,7 +269,7 @@ footer span {
 }
 .badge {
   color: var(--primary);
-  background: #e8f6f3;
+  background: var(--highlight);
   padding: 4px 9px;
 }
 .metrics {
@@ -308,7 +308,7 @@ small {
   padding: 10px 12px;
   border-radius: 6px;
   color: var(--primary);
-  background: #edf8f6;
+  background: var(--highlight);
   margin-top: 12px;
   font-size: 13px;
   line-height: 1.5;
@@ -324,7 +324,7 @@ small {
 .toolbar {
   justify-content: space-between;
   font-weight: 650;
-  background: #f8fafb;
+  background: var(--soft);
   border-bottom: 1px solid var(--line);
   padding: 0 24px;
   height: 46px;
@@ -353,7 +353,7 @@ small {
 }
 .row,
 .sale {
-  border-bottom: 1px solid #e9edef;
+  border-bottom: 1px solid var(--line);
   padding: 15px 21px 15px 24px;
   width: 100%;
   min-height: 73px;
@@ -392,7 +392,7 @@ small {
 .spark {
   width: 100%;
   height: auto;
-  color: #078d7d;
+  color: var(--trend);
   overflow: visible;
 }
 .sale {
@@ -410,7 +410,7 @@ footer {
   padding: 14px 24px;
   display: grid;
   gap: 6px;
-  background: #f8fafb;
+  background: var(--soft);
   border-top: 1px solid var(--line);
   font-size: 12px;
   color: var(--sub);
@@ -425,7 +425,7 @@ footer svg {
 }
 footer span:first-child {
   font-weight: 600;
-  color: #304457;
+  color: var(--ink);
 }
 footer span:first-child svg {
   color: var(--primary);
@@ -439,7 +439,7 @@ footer span:first-child svg {
 .canvas {
   position: absolute;
   inset: 0;
-  background: #f6fafd;
+  background: var(--map-bg);
   font-family: inherit;
 }
 .leaflet-tile-pane {
@@ -512,7 +512,7 @@ footer span:first-child svg {
 .legend,
 .controls button,
 .tileError {
-  background: white;
+  background: var(--surface);
   box-shadow:
     0 2px 10px #14283e22,
     0 0 0 1px #15385b0a;
@@ -577,7 +577,7 @@ footer span:first-child svg {
 }
 .searchBox,
 .suggestions {
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   box-shadow:
     0 3px 14px #12243924,
@@ -609,7 +609,7 @@ footer span:first-child svg {
   background: none;
 }
 .searchBox input::placeholder {
-  color: #586975;
+  color: var(--sub);
   font-weight: 500;
 }
 .searchBox > svg,
@@ -645,10 +645,10 @@ footer span:first-child svg {
 }
 .suggestions li[aria-selected="true"],
 .searchBox button:hover {
-  background: #ebf7f5;
+  background: var(--highlight);
 }
 .suggestions li:hover {
-  background: #e2f4f0;
+  background: var(--highlight);
 }
 .suggestions small {
   display: block;
@@ -716,7 +716,7 @@ dialog p:last-child {
 .modes {
   display: flex;
   align-items: center;
-  background: #f1f5f6;
+  background: var(--soft);
   border: 1px solid var(--line);
   padding: 3px;
   border-radius: 10px;
@@ -729,7 +729,7 @@ dialog p:last-child {
   font-size: 14px;
 }
 .modes button[aria-pressed="true"] {
-  background: var(--primary);
+  background: var(--action);
   color: white;
   box-shadow: 0 1px 3px #092e3624;
 }
@@ -764,7 +764,7 @@ dialog p:last-child {
 }
 .rentValue strong {
   font-size: 25px;
-  color: #122439;
+  color: var(--ink);
 }
 .rentLine {
   display: flex;
@@ -776,7 +776,7 @@ dialog p:last-child {
 }
 .rentLine.active,
 .rentLine:hover {
-  background: #ecf8f5;
+  background: var(--highlight);
   color: var(--primary);
 }
 .rentRow small {
@@ -992,7 +992,7 @@ dialog p:last-child {
   .done {
     display: flex;
     padding: 10px;
-    background: var(--primary);
+    background: var(--action);
     color: white;
     border-radius: 7px;
   }
@@ -1030,7 +1030,7 @@ dialog p:last-child {
   }
   aside:not(.expanded) .viewResults {
     display: flex;
-    background: var(--primary);
+    background: var(--action);
     color: white;
     margin: 10px 18px 14px;
     min-height: 40px;

@@ -1,0 +1,120 @@
+#root {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right)
+    env(safe-area-inset-bottom) env(safe-area-inset-left);
+  position: relative;
+}
+.connection,
+.updateNotice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--soft);
+  color: var(--sub);
+  padding: 6px 10px;
+  font-size: 12px;
+  flex: none;
+  font-weight: 600;
+}
+.connection button,
+.updateNotice button {
+  color: var(--primary);
+  min-height: 24px;
+}
+.updateNotice {
+  background: var(--highlight);
+  color: var(--ink);
+}
+.updateNotice button:first-of-type {
+  margin-left: auto;
+}
+body:has(.connection) .fresh {
+  display: none;
+}
+body:has(.connection) .about {
+  margin-left: auto;
+}
+body:has(.connection) .canvas {
+  background-color: var(--soft);
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.tilesOffline {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  bottom: 24px;
+  padding: 6px 10px;
+  border-radius: 20px;
+  z-index: 480;
+  font-size: 12px;
+  background: var(--surface);
+  color: var(--sub);
+  box-shadow: 0 2px 8px #11283b1f;
+  pointer-events: none;
+}
+.installCard {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+  background: var(--soft);
+  font-size: 13px;
+  color: var(--sub);
+}
+.installCard img {
+  border-radius: 10px;
+}
+.installCard > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.installCard strong {
+  color: var(--ink);
+  display: block;
+  font-size: 16px;
+}
+.installCard button {
+  margin-top: 5px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  color: white;
+  background: var(--action);
+}
+.installCard summary {
+  cursor: pointer;
+  color: var(--primary);
+  font-weight: 600;
+}
+.installCard details div {
+  margin-top: 6px;
+}
+@media (max-width: 760px) {
+  dialog {
+    padding: 20px;
+  }
+  body:has(.connection) .about {
+    margin-left: 0;
+  }
+  nav.open {
+    top: calc(101px + env(safe-area-inset-top));
+  }
+  body:has(.connection) nav.open {
+    top: calc(137px + env(safe-area-inset-top));
+  }
+  .tilesOffline {
+    bottom: 69px;
+  }
+  aside:not(.expanded):has(.updateNotice) footer {
+    display: none;
+  }
+  aside:not(.expanded):has(.updateNotice) .summary {
+    max-height: calc(100% - 105px) !important;
+  }
+}

@@ -42,6 +42,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Check app installation, themes and offline recovery in Chrome
+        run: npm run test:pwa
       - name: Validate Compose files
         run: |
           docker compose config --quiet

@@ -3,11 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node scripts/build-worker.mjs",
     "start": "node server/web.ts",
     "sync": "node server/sync.ts",
     "worker": "node server/worker.ts",
     "test": "node --test server/*.test.ts",
+    "test:pwa": "node tests/pwa.mjs",
     "test:browser": "node tests/browser.mjs && node tests/rent.mjs && node tests/features.mjs"
   },
   "dependencies": {

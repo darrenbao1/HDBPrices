@@ -16,6 +16,14 @@ docker compose logs -f worker
 
 Open [localhost:3000](http://localhost:3000) on the host. Allow a few minutes for the first imports. To upgrade, back up first and repeat the pull and up commands. To pin a release, set `IMAGE_TAG=sha-<full commit SHA>`. The hosting stack needs only those two files, outbound network access and Docker running Linux containers.
 
+## Install and choose a theme
+
+Open the app online once over HTTPS or on localhost. In **About** use **Install app** when offered, or use your browser's install menu. On iPhone or iPad, open the HTTPS site in Safari, choose **Share → Add to Home Screen**, enable **Open as Web App** if offered, then tap **Add**. An ordinary HTTP LAN address won’t enable the service worker. A phone needs a reachable HTTPS host.
+
+Use **Light**, **Dark** or **System** in the desktop header or in **About** on mobile. System follows the device setting. Dark mode uses [OneMap Night](https://www.onemap.gov.sg/docs/maps/night.html). The choice persists in this browser.
+
+The service worker saves the app and its assets. After a visit, up to 24 recent successful results, including filters and block details, can be reopened on this device when a request cannot connect. Offline results may be stale. New queries, address lookup and map tiles need a connection. The app retries on reconnect. Clear site data to remove saved results and preferences. Choose **Refresh** when an app update is ready.
+
 ## Explore
 
 - Search for Tiong Bahru, an MRT station, an HDB block or a six-digit HDB postcode such as 161046. Toggle rail, schools, hawkers and parks. A 500 m, 1 km, 2 km or 3 km radius returns nearby blocks by straight-line distance from the selected point.
@@ -47,7 +55,7 @@ Express serves the built React/Leaflet client and reads PostgreSQL. The default 
 
 ## Tests
 
-Run `docker compose exec worker npm test` against the running database. Unit and PostgreSQL tests cover mortgage calculations, distance, filters, API queries, load, repeat, lock contention and rollback in disposable schemas. For live desktop and phone checks, install Node 24 and Chrome on the host, run `npm ci` and then `npm run test:browser` with the current stack running. These browser checks need OneMap access and include historical reference figures.
+Run `docker compose exec worker npm test` against the running database. Unit and PostgreSQL tests cover mortgage calculations, distance, filters, API queries, load, repeat, lock contention and rollback in disposable schemas. Run `npm run build` then `npm run test:pwa` with Chrome for the same installability, offline, theme and upgrade checks as CI. For live desktop and phone checks, install Node 24 and Chrome on the host, run `npm ci` and then `npm run test:browser` with the current stack running. These browser checks need OneMap access and include historical reference figures.
 
 [GitHub Actions](.github/workflows/release.yml) runs automated unit and PostgreSQL tests, type checks, a production build and Compose validation. Successful main releases publish linux/amd64 and linux/arm64 images to GHCR. The workflow pulls the versioned image on amd64 and runs its tests and web health check before promoting it to `latest`.
 

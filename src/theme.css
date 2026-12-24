@@ -1,0 +1,187 @@
+:root {
+  color-scheme: light;
+  --ink: #122439;
+  --surface: white;
+  --soft: #f3f6f8;
+  --highlight: #e9f7f4;
+  --border: #d6dee2;
+  --action: #00685e;
+  --action-text: white;
+  --map-bg: #f6fafd;
+  --trend: #00786c;
+  --series-blue: #215bd5;
+  --series-purple: #763aca;
+}
+:root.dark {
+  color-scheme: dark;
+  --ink: #e6edf5;
+  --surface: #101a28;
+  --soft: #152233;
+  --highlight: #1b2a3f;
+  --line: #26374a;
+  --border: #354960;
+  --sub: #a5b4c6;
+  --primary: #4fd1c5;
+  --action: #4fd1c5;
+  --action-text: #042f2b;
+  --map-bg: #0b131e;
+  --trend: #4fd1c5;
+  --series-blue: #60a5fa;
+  --series-purple: #a78bfa;
+}
+body,
+dialog {
+  background: var(--surface);
+}
+input,
+select {
+  background-color: var(--surface);
+}
+.appearance {
+  display: flex;
+  padding: 3px;
+  gap: 2px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.appearance button {
+  padding: 7px 10px;
+  gap: 5px;
+  font-size: 12px;
+  border-radius: 7px;
+  color: var(--sub);
+}
+.appearance button svg {
+  width: 15px;
+  height: 15px;
+}
+.appearance button[aria-pressed="true"] {
+  color: var(--primary);
+  background: var(--surface);
+  box-shadow: 0 1px 4px #12243920;
+}
+.appearance button:hover {
+  color: var(--primary);
+}
+header .appearance {
+  margin-left: 6px;
+}
+header .modes + .appearance,
+body:has(.connection) header .appearance {
+  margin-left: auto;
+}
+.mobileTheme {
+  display: none;
+}
+.dark .logo {
+  background: #00685e;
+}
+.dark .fresh {
+  color: #4ade80;
+  background: #0d3321;
+}
+.dark .warn {
+  background: #3c2c14;
+  color: #ffd891;
+}
+.dark .teal {
+  --tone: #0f766e;
+}
+.dark .blue {
+  --tone: #2563eb;
+}
+.dark .purple {
+  --tone: #7c3aed;
+}
+.dark .pin.chosen,
+.dark .pin:hover,
+.dark .blockPin.active,
+.dark .blockPin:hover {
+  outline: 3px solid #e6edf5;
+}
+.dark .pin,
+.dark .blockPin {
+  border-color: #101a28;
+}
+.dark .pin {
+  box-shadow:
+    0 1px 6px #0008,
+    0 0 0 1px #d9effb70;
+}
+.dark .pin::after {
+  filter: none;
+}
+.dark .leaflet-control-attribution,
+.dark .leaflet-tooltip {
+  background: #101a28ee;
+  color: var(--ink);
+  border-color: var(--line);
+}
+.dark .leaflet-control-attribution a {
+  color: var(--primary);
+}
+.dark .layerChoice:not([aria-pressed="true"]) svg {
+  color: color-mix(in srgb, var(--poi) 45%, white);
+}
+.dark .pop .apply,
+.dark .modes button[aria-pressed="true"],
+.dark .done,
+.dark .viewResults,
+.dark .radii button[aria-pressed="true"],
+.dark .controls .street[aria-pressed="true"],
+.dark .installCard button {
+  color: var(--action-text);
+  background: var(--action);
+}
+.dark .installCard img {
+  border: 1px solid var(--line);
+}
+.dark .searchBox input::placeholder {
+  color: var(--sub);
+}
+.dark .searchPin span {
+  border: 1px solid var(--sub);
+}
+@media (min-width: 761px) and (max-width: 1080px) {
+  header .appearance button span {
+    display: none;
+  }
+  header .appearance button {
+    padding: 7px;
+  }
+  header .about {
+    padding-left: 10px;
+    margin-left: 0;
+  }
+}
+@media (min-width: 761px) and (max-width: 930px) {
+  header .fresh {
+    display: none;
+  }
+  header .appearance {
+    margin-left: auto;
+  }
+}
+@media (max-width: 760px) {
+  header .appearance {
+    display: none;
+  }
+  .mobileTheme {
+    display: block;
+    margin-top: 12px;
+  }
+  .mobileTheme b {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sub);
+  }
+  .mobileTheme .appearance {
+    margin-top: 6px;
+  }
+  .mobileTheme button {
+    flex: 1;
+    padding: 9px 2px;
+  }
+}

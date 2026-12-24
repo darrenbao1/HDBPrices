@@ -1,0 +1,30 @@
+{
+  "id": "/",
+  "name": "HDB Resale Explorer",
+  "short_name": "HDB Explorer",
+  "description": "Explore registered HDB resale prices and whole-flat rents across Singapore.",
+  "lang": "en-SG",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#00685e",
+  "background_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

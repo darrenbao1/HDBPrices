@@ -1,3 +1,5 @@
+import { fetchResults, useRefresh, OfflineMiss } from "./snapshots";
+import { InstallCard, Connection, UpdateNotice } from "./Pwa";
 import { Calculator } from "./Calculator";
 import { Compare } from "./Compare";
 import { Nearby, type NearbyBlock } from "./Nearby";
@@ -30,6 +32,9 @@ import { types, type Results, type Stats } from "./types";
 import "@fontsource-variable/instrument-sans";
 import "@fontsource-variable/red-hat-text";
 import "./style.css";
+import { Appearance, useTheme } from "./Theme";
+import "./theme.css";
+import "./pwa.css";
 
 const count = (n: number) => n.toLocaleString("en-SG");
 const price = (n: number) => "$" + count(n);
@@ -52,6 +57,7 @@ const defaults = {
 const empty: Stats[] = [];
 
 function App() {
+  const theme = useTheme();
   const [rental, changeMode] = useState(false);
   const rent = useRent(true);
   const [tab, setTab] = useState("Explore");
@@ -85,6 +91,7 @@ function App() {
   const [mobileFilters, toggle] = useState(false);
   const [data, show] = useState<Results>();
   const [message, status] = useState("Loading registered sales…");
+  const refresh = useRefresh();
   const [reload, retry] = useState(0);
   const [mapReset, resetMap] = useState(0);
   const [popover, open] = useState("");
@@ -121,7 +128,7 @@ function App() {
       for (const [key, v] of Object.entries({ ...filters, town }))
         if (v) params.set(key, v);
       try {
-        const result = await fetch("/api/results?" + params, {
+        const result = await fetchResults("/api/results?" + params, {
           signal: controller.signal,
         });
         if (controller.signal.aborted) return;
@@ -138,8 +145,15 @@ function App() {
         show(body);
         status("");
         list.current?.scrollTo(0, 0);
-      } catch {
-        if (!controller.signal.aborted) status("Couldn’t load sales.");
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          show(undefined);
+          status(
+            error instanceof OfflineMiss
+              ? "No saved results for these filters."
+              : "Couldn’t load sales.",
+          );
+        }
       }
     };
     status("Loading registered sales…");
@@ -148,7 +162,7 @@ function App() {
       controller.abort();
       clearTimeout(timer);
     };
-  }, [filters, town, reload]);
+  }, [filters, town, reload, refresh]);
   useEffect(() => {
     const close = (e: MouseEvent) => {
       if (!(e.target as Element).closest(".field")) open("");
@@ -232,6 +246,7 @@ function App() {
             Data through {latest}
           </span>
         )}
+        <Appearance {...theme} />
         <button
           className="about"
           onClick={() => about.current?.showModal()}
@@ -240,6 +255,7 @@ function App() {
           <Info /> <span>About</span>
         </button>
       </header>
+      <Connection />
       {rental ? (
         <RentFilters
           rent={rent}
@@ -447,6 +463,7 @@ function App() {
       )}
       <main className={rental ? "rental" : limited ? "limited" : ""}>
         <TownMap
+          dark={theme.dark}
           radius={radius}
           publish={publish}
           around={(r) => {
@@ -506,6 +523,7 @@ function App() {
           >
             <i />
           </button>
+          <UpdateNotice />
           <div className="workTabs">
             {["Explore", "Compare", "Yield / Buy"].map((t) => (
               <button
@@ -782,6 +800,11 @@ function App() {
           <X />
         </button>
         <h2>About the explorer</h2>
+        <div className="mobileTheme">
+          <b>Appearance</b>
+          <Appearance {...theme} />
+        </div>
+        <InstallCard />
         {rental ? (
           <>
             <p>

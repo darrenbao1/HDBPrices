@@ -6,7 +6,14 @@ import { types, type Stats } from "../src/types.ts";
 export function createApp(pool: pg.Pool) {
   const app = express();
   app.disable("x-powered-by");
-  app.use(express.static("dist"));
+  app.use(
+    express.static("dist", {
+      setHeaders(res, path) {
+        if (/(sw\.js|index\.html|\.webmanifest)$/.test(path))
+          res.set("Cache-Control", "no-cache");
+      },
+    }),
+  );
   app.get("/api/compare", comparison(pool));
   app.get("/health", async (_, res) => {
     await pool.query("SELECT 1");

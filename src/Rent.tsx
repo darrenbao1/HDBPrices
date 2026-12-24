@@ -1,3 +1,4 @@
+import { fetchResults, useRefresh } from "./snapshots";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowDownUp,
@@ -36,6 +37,7 @@ export function useRent(active: boolean) {
   const [period, setPeriod] = useState("");
   const [data, show] = useState<RentalData>();
   const [failure, setFailure] = useState(false);
+  const refresh = useRefresh();
   const [attempt, retry] = useState(0);
   useEffect(() => {
     if (!active) return;
@@ -43,7 +45,7 @@ export function useRent(active: boolean) {
     let timer: number;
     async function load() {
       try {
-        const response = await fetch(
+        const response = await fetchResults(
           "/api/rents" + (period ? "?quarter=" + period : ""),
           { signal: controller.signal },
         );
@@ -65,7 +67,7 @@ export function useRent(active: boolean) {
       controller.abort();
       clearTimeout(timer);
     };
-  }, [period, attempt, active]);
+  }, [period, attempt, active, refresh]);
   const quarter = period || data?.latest;
   const rows = useMemo(
     () => (data?.quarter === quarter && !failure ? data?.rows : undefined),

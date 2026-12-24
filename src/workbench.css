@@ -140,8 +140,8 @@
   position: absolute;
   top: 20px;
   right: 20px;
-  background: white;
-  border: 1px solid #d4dfe1;
+  background: var(--surface);
+  border: 1px solid var(--border);
   box-shadow: 0 2px 10px #14283e22;
   border-radius: 9px;
   display: flex;
@@ -211,7 +211,7 @@
   top: 71px;
   z-index: 940;
   display: flex;
-  background: white;
+  background: var(--surface);
   border-radius: 9px;
   padding: 4px;
   box-shadow: 0 2px 10px #14283e22;
@@ -224,7 +224,7 @@
 }
 .radii button[aria-pressed="true"] {
   color: white;
-  background: var(--primary);
+  background: var(--action);
 }
 .nearby .heading h2 {
   font-size: 18px;
@@ -290,9 +290,9 @@
   position: static;
   opacity: 1;
   height: 36px;
-  border: 1px solid #ced8dc;
+  border: 1px solid var(--border);
   border-radius: 7px;
-  background: white;
+  background: var(--surface);
   padding: 6px 8px;
   min-width: 0;
   font-size: 13px;
@@ -315,7 +315,7 @@
 }
 .townSelect select {
   flex: 1;
-  background: #f8fafb;
+  background: var(--soft);
 }
 .analysisPane .historyTabs {
   margin: 14px 0 6px;
@@ -323,7 +323,7 @@
 .chart {
   width: 100%;
   font-size: 10px;
-  fill: #516476;
+  fill: var(--sub);
   overflow: visible;
 }
 .scrub input {
@@ -389,7 +389,7 @@
 .historyTabs {
   display: flex;
   gap: 4px;
-  background: #f1f5f6;
+  background: var(--soft);
   border-radius: 8px;
   padding: 4px;
   margin: 12px 18px;
@@ -401,7 +401,7 @@
   font-size: 13px;
 }
 .historyTabs button[aria-pressed="true"] {
-  background: white;
+  background: var(--surface);
   color: var(--primary);
   border-radius: 6px;
   box-shadow: 0 1px 4px #16263722;
@@ -409,7 +409,7 @@
 .benchmark {
   margin: 4px 20px 16px;
   padding: 14px;
-  background: #eef8f6;
+  background: var(--highlight);
   color: var(--primary);
   font-size: 12px;
   border-radius: 10px;
@@ -461,7 +461,7 @@
   margin-top: 10px;
 }
 .street[aria-pressed="true"] {
-  background: var(--primary);
+  background: var(--action);
   color: white;
 }
 .blockNote {
@@ -472,7 +472,7 @@
   z-index: 550;
   padding: 9px 15px;
   border-radius: 10px;
-  background: white;
+  background: var(--surface);
   box-shadow: 0 2px 12px #12243920;
   white-space: nowrap;
 }

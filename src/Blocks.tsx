@@ -1,3 +1,4 @@
+import { fetchResults, useRefresh } from "./snapshots";
 import { psf, qualifies } from "./metrics";
 import { useState, useEffect } from "react";
 import L from "leaflet";
@@ -32,6 +33,7 @@ export function useResource<T>(url: string) {
     data?: T;
     failed?: boolean;
   }>();
+  const refresh = useRefresh();
   const [attempt, retry] = useState(0);
   useEffect(() => {
     if (!url) return;
@@ -39,7 +41,7 @@ export function useResource<T>(url: string) {
     let timer: number;
     async function load() {
       try {
-        const res = await fetch(url, { signal: controller.signal });
+        const res = await fetchResults(url, { signal: controller.signal });
         if (controller.signal.aborted) return;
         if (res.status === 202) {
           timer = window.setTimeout(load, 3000);
@@ -57,7 +59,7 @@ export function useResource<T>(url: string) {
       controller.abort();
       clearTimeout(timer);
     };
-  }, [url, attempt]);
+  }, [url, attempt, refresh]);
   return {
     data: result?.url === url ? result.data : undefined,
     failed: result?.url === url && result.failed,
