@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import {distance} from "./metrics";
-import {type NearbyBlock,rangeText} from "./Nearby";
-import {Layers} from "./Layers";
+import { distance } from "./metrics";
+import { type NearbyBlock, rangeText } from "./Nearby";
+import { Layers } from "./Layers";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
-import {drawBlocks,useResource,type Address,type Block} from "./Blocks";
-import {Building2, LocateFixed, Minus, Plus } from "lucide-react";
+import { drawBlocks, useResource, type Address, type Block } from "./Blocks";
+import { Building2, LocateFixed, Minus, Plus } from "lucide-react";
 import { centres, nameOf, tier, rentTier } from "./towns";
 type Stats = {
   town: string | null;
@@ -69,7 +69,13 @@ export default function TownMap({
   limited,
   onSearchFocus,
   onSearch,
-  radius,around,publish,resetCount,blockQuery,chooseBlock,address,
+  radius,
+  around,
+  publish,
+  resetCount,
+  blockQuery,
+  chooseBlock,
+  address,
 }: {
   towns: Stats[];
   selected: string;
@@ -78,38 +84,82 @@ export default function TownMap({
   limited: boolean;
   onSearchFocus: () => void;
   onSearch: () => void;
-  radius:number;around:(r:number)=>void;publish:(v:{name:string;items?:NearbyBlock[]})=>void;resetCount: number;blockQuery:string;chooseBlock:(b:Address)=>void;address?:Address;
+  radius: number;
+  around: (r: number) => void;
+  publish: (v: { name: string; items?: NearbyBlock[]; total?: number }) => void;
+  resetCount: number;
+  blockQuery: string;
+  chooseBlock: (b: Address) => void;
+  address?: Address;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<L.Map>();
   const [error, setError] = useState(false);
   const [place, setPlace] = useState<Place>();
   const [version, setVersion] = useState(0);
- const [street,setStreet]=useState(false);
- const zoomed=street||radius>0;
- const blocks=useResource<Block[]>(zoomed&&blockQuery?blockQuery:'');
- useEffect(()=>{if(!map)return;const update=()=>setStreet(map.getZoom()>=15);update();map.on('zoomend',update);return ()=>{map.off('zoomend',update)}},[map]);
- const [filtered,filterBlocks]=useState<Block[]>();
- useEffect(()=>{
-   if(!radius||!place){filterBlocks(undefined);return}
-   const items=blocks.data?.map(b=>({...b,distance:distance(place,b)})).filter(b=>b.distance<=radius&&b.matched>0).sort((a,b)=>a.distance-b.distance);
-   filterBlocks(items);
-   publish({name:place.name,items});
- },[radius,place,blocks.data,publish]);
- useEffect(()=>{
-   if(!map||!place||!radius)return;
-   const ring=L.circle(place,{radius,color:"#00786c",weight:2,fillOpacity:.07,dashArray:"7 6",interactive:false,className:"radiusRing"}).addTo(map);
-   map.fitBounds(ring.getBounds(),{paddingTopLeft:[25,112],paddingBottomRight:[35,78],animate:false});
-   return ()=>{ring.remove()};
- },[map,radius,place]);
- useEffect(()=>{if(map&&address&&!map.getBounds().contains(address))map.panTo(address)},[map,address]);
+  const [street, setStreet] = useState(false);
+  const zoomed = street || radius > 0;
+  const blocks = useResource<Block[]>(zoomed && blockQuery ? blockQuery : "");
+  useEffect(() => {
+    if (!map) return;
+    const update = () => setStreet(map.getZoom() >= 15);
+    update();
+    map.on("zoomend", update);
+    return () => {
+      map.off("zoomend", update);
+    };
+  }, [map]);
+  const [filtered, filterBlocks] = useState<Block[]>();
+  useEffect(() => {
+    if (!radius || !place) {
+      filterBlocks(undefined);
+      return;
+    }
+    const items = blocks.data
+      ?.map((b) => ({ ...b, distance: distance(place, b) }))
+      .filter((b) => b.distance <= radius)
+      .sort((a, b) => a.distance - b.distance);
+    const matched = items?.filter((b) => b.matched > 0);
+    filterBlocks(matched);
+    publish({
+      name: place.name,
+      items: matched,
+      total: items?.reduce((sum, b) => sum + b.total, 0),
+    });
+  }, [radius, place, blocks.data, publish]);
+  useEffect(() => {
+    if (!map || !place || !radius) return;
+    const ring = L.circle(place, {
+      radius,
+      color: "#00786c",
+      weight: 2,
+      fillOpacity: 0.07,
+      dashArray: "7 6",
+      interactive: false,
+      className: "radiusRing",
+    }).addTo(map);
+    map.fitBounds(ring.getBounds(), {
+      paddingTopLeft: [25, 112],
+      paddingBottomRight: [35, 78],
+      animate: false,
+    });
+    return () => {
+      ring.remove();
+    };
+  }, [map, radius, place]);
+  useEffect(() => {
+    if (map && address && !map.getBounds().contains(address))
+      map.panTo(address);
+  }, [map, address]);
   const searching = useRef(false);
   function locate(target?: Place) {
     if (!map) return;
     searching.current = !!target;
-    setPlace(target);around(0);
+    setPlace(target);
+    around(0);
     if (target) {
-      onSearch();if(target.address)chooseBlock(target.address);
+      onSearch();
+      if (target.address) chooseBlock(target.address);
       const reduce = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
       ).matches;
@@ -201,7 +251,19 @@ export default function TownMap({
     if (!map) return;
     const group = L.layerGroup().addTo(map);
     const draw = () => {
-      group.clearLayers();if(zoomed){if(blocks.data)drawBlocks(map,group,radius?filtered??[]:blocks.data,chooseBlock,rental,address);return}
+      group.clearLayers();
+      if (zoomed) {
+        if (blocks.data)
+          drawBlocks(
+            map,
+            group,
+            radius ? (filtered ?? []) : blocks.data,
+            chooseBlock,
+            rental,
+            address,
+          );
+        return;
+      }
       const small = map.getSize().x < 630;
       const w = small ? 45 : 62,
         h = small ? 22 : 29;
@@ -263,7 +325,20 @@ export default function TownMap({
       map.off("zoomend resize moveend", draw);
       group.remove();
     };
-  }, [map, towns, selected, choose, limited, rental,zoomed,filtered,radius,blocks.data,address,chooseBlock]);
+  }, [
+    map,
+    towns,
+    selected,
+    choose,
+    limited,
+    rental,
+    zoomed,
+    filtered,
+    radius,
+    blocks.data,
+    address,
+    chooseBlock,
+  ]);
   return (
     <section className="map" aria-label="Singapore town medians">
       <div ref={ref} className="canvas" />
@@ -273,9 +348,28 @@ export default function TownMap({
         onSelect={locate}
         onFocus={onSearchFocus}
       />
-      {place&&<div className="radii" role="group" aria-label="Search radius">
-      {[500,1000,2000,3000].map(r=><button key={r} aria-pressed={r===radius} onClick={()=>around(r===radius?0:r)}>{rangeText(r)}</button>)}</div>}
-      {map&&<Layers map={map} locate={target=>{locate(target);setVersion(v=>v+1)}}/>}
+      {place && (
+        <div className="radii" role="group" aria-label="Search radius">
+          {[500, 1000, 2000, 3000].map((r) => (
+            <button
+              key={r}
+              aria-pressed={r === radius}
+              onClick={() => around(r === radius ? 0 : r)}
+            >
+              {rangeText(r)}
+            </button>
+          ))}
+        </div>
+      )}
+      {map && (
+        <Layers
+          map={map}
+          locate={(target) => {
+            locate(target);
+            setVersion((v) => v + 1);
+          }}
+        />
+      )}
       <div className="controls">
         <button
           aria-label="Zoom in"
@@ -298,12 +392,41 @@ export default function TownMap({
         >
           <LocateFixed />
         </button>
-{<button className="street" aria-label="Block map" title="Zoom to HDB blocks" aria-pressed={zoomed} onClick={()=>map&&(zoomed?overview():map.flyTo(centres[selected]??map.getCenter(),16,{duration:.5}))}><Building2/></button>}
+        {
+          <button
+            className="street"
+            aria-label="Block map"
+            title="Zoom to HDB blocks"
+            aria-pressed={zoomed}
+            onClick={() =>
+              map &&
+              (zoomed
+                ? overview()
+                : map.flyTo(centres[selected] ?? map.getCenter(), 16, {
+                    duration: 0.5,
+                  }))
+            }
+          >
+            <Building2 />
+          </button>
+        }
       </div>
-      {zoomed&&(!blocks.data||!blocks.data.length)&&<button className="blockNote" onClick={blocks.retry}>{blocks.failed?"Retry loading blocks":!blocks.data?"Loading blocks…":rental?"No block rents for this period":"No sales for these filters"}</button>}
+      {zoomed && (!blocks.data || !blocks.data.length) && (
+        <button className="blockNote" onClick={blocks.retry}>
+          {blocks.failed
+            ? "Retry loading blocks"
+            : !blocks.data
+              ? "Loading blocks…"
+              : rental
+                ? "No block rents for this period"
+                : "No sales for these filters"}
+        </button>
+      )}
       {rental ? (
         <div className="legend rentLegend">
-          <strong>{zoomed?"Block · Monthly rent":"Median monthly rent"}</strong>
+          <strong>
+            {zoomed ? "Block · Monthly rent" : "Median monthly rent"}
+          </strong>
           <span>
             <i className="teal" />
             Under $3,100
@@ -323,7 +446,9 @@ export default function TownMap({
         </div>
       ) : (
         <div className="legend">
-          <strong>{zoomed?"Block · Median price":"Median resale price"}</strong>
+          <strong>
+            {zoomed ? "Block · Median price" : "Median resale price"}
+          </strong>
           <span>
             <i className="teal" />
             Under $600k

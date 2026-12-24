@@ -7,20 +7,33 @@ import { official, leaseSource, rentalSource, type Source } from "./source.ts";
 
 export const feeds = {
   sales: { source: official, meta: "snapshot", period: "month" },
-  leases:{source:leaseSource,meta:"lease_snapshot",period:"rent_approval_date"},
+  leases: {
+    source: leaseSource,
+    meta: "lease_snapshot",
+    period: "rent_approval_date",
+  },
   rents: { source: rentalSource, meta: "rent_snapshot", period: "quarter" },
 };
 export type Feed = keyof typeof feeds;
 
 export async function migrate(client: pg.Client) {
-  for (const file of ["001_snapshot.sql", "002_rents.sql","003_blocks.sql","004_leases.sql"]) {
+  for (const file of [
+    "001_snapshot.sql",
+    "002_rents.sql",
+    "003_blocks.sql",
+    "004_leases.sql",
+  ]) {
     await client.query(
       await readFile(new URL("../migrations/" + file, import.meta.url), "utf8"),
     );
   }
-  if(!(await client.query("SELECT 1 FROM blocks LIMIT 1")).rowCount){
-    await pipeline(createReadStream(new URL("../migrations/blocks.csv",import.meta.url)),
-      client.query(copyFrom("COPY blocks FROM STDIN WITH (FORMAT CSV, HEADER MATCH)")));
+  if (!(await client.query("SELECT 1 FROM blocks LIMIT 1")).rowCount) {
+    await pipeline(
+      createReadStream(new URL("../migrations/blocks.csv", import.meta.url)),
+      client.query(
+        copyFrom("COPY blocks FROM STDIN WITH (FORMAT CSV, HEADER MATCH)"),
+      ),
+    );
   }
 }
 
@@ -109,4 +122,4 @@ export async function refresh(tables: Feed[]) {
   if (failures.length) throw Error("Failed feeds: " + failures.join(", "));
 }
 
-if (import.meta.main) await refresh(["sales", "rents","leases"]);
+if (import.meta.main) await refresh(["sales", "rents", "leases"]);

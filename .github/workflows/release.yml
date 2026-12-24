@@ -1,0 +1,87 @@
+name: Test and publish HDB Explorer
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hdb-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-bookworm
+        env:
+          POSTGRES_DB: hdb_ci
+          POSTGRES_USER: hdb
+          POSTGRES_PASSWORD: ci-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U hdb -d hdb_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      PGHOST: 127.0.0.1
+      PGDATABASE: hdb_ci
+      PGUSER: hdb
+      PGPASSWORD: ci-only
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Validate Compose files
+        run: |
+          docker compose config --quiet
+          POSTGRES_PASSWORD=ci-only docker compose -f deploy/compose.yaml config --quiet
+
+  publish:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/darrenbao1/hdbprices
+      IMAGE_TAG: sha-${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish versioned image
+        run: |
+          docker buildx build --platform linux/amd64,linux/arm64 \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --tag "$IMAGE:$IMAGE_TAG" --push .
+      - name: Test a clean pull with the home Compose file
+        env:
+          POSTGRES_PASSWORD: ci-only
+          COMPOSE_FILE: deploy/compose.yaml
+        run: |
+          docker compose pull
+          docker compose up -d --wait db
+          docker compose run --rm -T --no-deps worker npm test
+          docker compose up -d --wait web
+          curl --fail --silent http://127.0.0.1:3000/health
+          docker compose down --volumes
+      - name: Promote tested image to latest
+        run: docker buildx imagetools create --tag "$IMAGE:latest" "$IMAGE:$IMAGE_TAG"

@@ -3,12 +3,12 @@ export type Stats = {
   median: number;
   total: number;
   matched: number;
-  psf:number;
+  psf: number;
   trend: number[];
 };
 export type Sale = {
   month: string;
-  remaining_lease:string;
+  remaining_lease: string;
   block: string;
   street_name: string;
   storey_range: string;

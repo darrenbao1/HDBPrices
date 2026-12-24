@@ -80,6 +80,21 @@ test("snapshot import, overlap, repeat, rollback and replacement", async () => {
       [{ median_rent: "na" }, { median_rent: "3400" }],
     );
     assert.deepEqual(await read(), sales);
+    body =
+      "rent_approval_date,town,block,street_name,flat_type,monthly_rent\n2025-03,BEDOK,1,TEST ST,4-ROOM,3200\n2025-03,BEDOK,1,TEST ST,3-ROOM,2800";
+    await sync(source, config, "leases");
+    assert.match(await sync(source, config, "leases"), /Unchanged/);
+    timestamp++;
+    body = body.replace("3200", "0");
+    await assert.rejects(sync(source, config, "leases"));
+    assert.deepEqual(
+      (
+        await client.query(
+          "SELECT monthly_rent FROM leases ORDER BY monthly_rent",
+        )
+      ).rows,
+      [{ monthly_rent: 2800 }, { monthly_rent: 3200 }],
+    );
   } finally {
     await client.query("DROP SCHEMA " + schema + " CASCADE");
     await client.end();

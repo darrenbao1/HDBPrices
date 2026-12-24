@@ -3,9 +3,9 @@ import { Search, MapPin, X } from "lucide-react";
 import amenities from "./amenities.json";
 import places from "./places.json";
 
-import {useResource,type Address} from "./Blocks";
-import {nameOf} from "./towns";
-export type Place = (typeof places)[number]&{address?:Address};
+import { useResource, type Address } from "./Blocks";
+import { nameOf } from "./towns";
+export type Place = (typeof places)[number] & { address?: Address };
 
 const aliases: Record<string, string> = {
   amk: "Ang Mo Kio",
@@ -25,7 +25,7 @@ const aliases: Record<string, string> = {
   "tiong bahru rd": "Tiong Bahru",
 };
 const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-const index = [...places,...amenities].map((place) => ({
+const index = [...places, ...amenities].map((place) => ({
   place,
   key: normalize(place.name),
   station: /[ML]RT station/.test(place.category),
@@ -80,16 +80,42 @@ export default function PlaceSearch({
   const [text, setText] = useState(selected?.name ?? "");
   const [show, setShow] = useState(false);
   const [active, setActive] = useState(0);
-  const [query,setQuery]=useState("");
-useEffect(()=>{const timer=setTimeout(()=>setQuery(text.trim()),180);return ()=>clearTimeout(timer)},[text]);
-const {data}=useResource<Address[]>(show&&query.length>=2?"/api/address?q="+encodeURIComponent(query):"");
-const results:Place[]=[...matches(text),...(query===text.trim()?data??[]:[]).map(a=>({name:a.block+' '+nameOf(a.street_name),category:'HDB block · '+a.postal,lat:a.lat,lng:a.lng,zoom:17,address:a}))];
-const indexActive=active<results.length?active:0;
+  const [query, setQuery] = useState("");
+  useEffect(() => {
+    const timer = setTimeout(() => setQuery(text.trim()), 180);
+    return () => clearTimeout(timer);
+  }, [text]);
+  const { data, failed } = useResource<Address[]>(
+    show && query.length >= 2
+      ? "/api/address?q=" + encodeURIComponent(query)
+      : "",
+  );
+  const results: Place[] = [
+    ...matches(text),
+    ...(query === text.trim() ? (data ?? []) : []).map((a) => ({
+      name: a.block + " " + nameOf(a.street_name),
+      category: "HDB block · " + a.postal,
+      lat: a.lat,
+      lng: a.lng,
+      zoom: 17,
+      address: a,
+    })),
+  ];
+  const indexActive = active < results.length ? active : 0;
+  const [enter, submit] = useState("");
+  useEffect(() => {
+    if (!show || !enter || text !== enter) return;
+    if (results.length) {
+      submit("");
+      choose(results[0]);
+    }
+  }, [enter, show, data, text]);
   const open = show && !!text.trim();
   useEffect(() => {
     if (open) list.current?.scrollTo(0, 0);
   }, [text, open]);
   const close = () => {
+    submit("");
     setShow(false);
     setActive(0);
   };
@@ -130,6 +156,7 @@ const indexActive=active<results.length?active:0;
           }}
           onClick={() => setShow(true)}
           onChange={(e) => {
+            submit("");
             setText(e.target.value);
             setShow(true);
             setActive(0);
@@ -144,7 +171,10 @@ const indexActive=active<results.length?active:0;
             if (e.key === "Enter") {
               e.preventDefault();
               if (results[indexActive]) choose(results[indexActive]);
-              else setShow(true);
+              else {
+                setShow(true);
+                submit(text);
+              }
             }
             if (
               (e.key === "ArrowDown" || e.key === "ArrowUp") &&
@@ -201,7 +231,12 @@ const indexActive=active<results.length?active:0;
         </ul>
         {open && !results.length && (
           <p role="status">
-            No places found. Try a neighbourhood, town or MRT station.
+            {text.trim().length >= 2 &&
+            (text.trim() !== query || (!data && !failed))
+              ? "Searching addresses…"
+              : failed
+                ? "Address lookup unavailable."
+                : "No places found. Try a neighbourhood, town or MRT station."}
           </p>
         )}
       </div>

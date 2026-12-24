@@ -96,5 +96,5 @@ function source(dataset: string, minimum: number): Source {
   };
 }
 export const official = source("d_8b84c4ee58e3cfc0ece0d773c8ca6abc", 200000);
-export const leaseSource=source("d_c9f57187485a850908655db0e8cfe651",150000);
+export const leaseSource = source("d_c9f57187485a850908655db0e8cfe651", 150000);
 export const rentalSource = source("d_23000a00c52996c55106084ed0339566", 12000);

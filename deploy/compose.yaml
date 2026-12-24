@@ -1,0 +1,62 @@
+x-app: &app
+  image: ghcr.io/darrenbao1/hdbprices:${IMAGE_TAG:-latest}
+  restart: unless-stopped
+  depends_on:
+    db:
+      condition: service_healthy
+  environment: &pg
+    PGHOST: db
+    PGDATABASE: hdb
+    PGUSER: hdb
+    PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+
+services:
+  db:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: hdb
+      POSTGRES_USER: hdb
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "hdb", "-d", "hdb"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+
+  worker:
+    <<: *app
+    command: ["node", "server/worker.ts"]
+    environment:
+      <<: *pg
+      DATA_GOV_SG_API_KEY: ${DATA_GOV_SG_API_KEY:-}
+    healthcheck:
+      test: ["CMD", "node", "server/check.ts"]
+      interval: 60s
+      timeout: 10s
+      start_period: 3m
+      retries: 3
+
+  web:
+    <<: *app
+    environment:
+      <<: *pg
+      PGOPTIONS: "-c default_transaction_read_only=on"
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+
+volumes:
+  pgdata:
