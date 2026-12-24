@@ -1,3 +1,4 @@
+import {Calculator} from "./Calculator";
 import {Compare} from "./Compare";
 import {Nearby,type NearbyBlock} from "./Nearby";
 import {psf} from "./metrics";
@@ -418,8 +419,8 @@ function App() {
           >
             <i />
           </button>
-<div className="workTabs">{["Explore","Compare"].map(t=><button key={t} aria-pressed={tab===t} onClick={()=>{setTab(t);expand(true)}}>{t}</button>)}</div>
-          {tab==="Compare"?<Compare type={comparisonType} change={changeType} towns={comparisonTowns} select={changeTowns}/>:<>
+<div className="workTabs">{["Explore","Compare","Yield / Buy"].map(t=><button key={t} aria-pressed={tab===t} onClick={()=>{setTab(t);expand(true)}}>{t}</button>)}</div>
+          {tab==="Yield / Buy"?<Calculator address={address} initialTown={town&&town!=="LIM CHU KANG"?town:"QUEENSTOWN"} initialType={rental?rent.type:filters.type==="EXECUTIVE"?"EXEC":/^[1-5] ROOM$/.test(filters.type)?filters.type[0]+"-RM":"4-RM"}/>:tab==="Compare"?<Compare type={comparisonType} change={changeType} towns={comparisonTowns} select={changeTowns}/>:<>
           {address?<BlockPanel nearby={!!radius} cap={filters.psf} years={filters.lease} rental={rental} rent={rent} address={address} back={()=>pick(undefined)} toggle={()=>expand(!expanded)}/>:radius?<Nearby radius={radius} {...near} rental={rental} choose={chooseBlock} close={()=>setRadius(0)} toggle={()=>expand(!expanded)}/>:rental ? (
             <RentPanel
               rent={rent}

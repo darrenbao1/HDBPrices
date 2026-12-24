@@ -1,3 +1,11 @@
+.calculator label{font-size:12px;font-weight:600;color:var(--sub);min-width:0}
+.calculator .pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+.calculator label input{margin-top:5px;color:var(--ink);font-size:15px;font-weight:500}
+.calculator .reset{align-self:end;height:36px;color:var(--primary)}
+.calculator .benchmark{margin:18px 0 0}
+.calculator h3{font-size:15px;margin:20px 0 6px}
+.calculator .rentLine{font-size:13px;padding:8px 0;gap:6px}
+@media(max-width:360px){.analysisPane table th,.analysisPane table td{font-size:10px;padding:7px 1px}.analysisPane table th:first-child{overflow-wrap:anywhere}}
 .field.extra{height:42px;padding:0 12px;font-size:13px}
 @media(min-width:761px) and (max-width:1130px){nav .field span{display:none}nav{padding:0 12px;gap:6px}nav .field.extra{padding:0 8px;gap:3px}nav .reset{font-size:0;gap:0;margin:0}}
 @media(min-width:761px) and (max-width:875px){nav .field svg:first-child{display:none}.field:first-child,.field>button{gap:3px;padding:0 7px}}

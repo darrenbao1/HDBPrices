@@ -17,7 +17,7 @@ COPY --from=prod /app/node_modules node_modules
 COPY --from=build /app/dist dist
 COPY package.json ./
 COPY server server
-COPY src/types.ts src/metrics.ts src/
+COPY src/types.ts src/metrics.ts src/finance.ts src/
 COPY migrations migrations
 USER node
 CMD ["node","server/web.ts"]

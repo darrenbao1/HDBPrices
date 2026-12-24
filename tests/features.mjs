@@ -18,13 +18,12 @@ const blocks=await get('/api/results?scope=blocks');
 assert.ok(blocks.length>2500);
 await search.fill('161046');
 await click('.suggestions li');
-await el('.blockSummary').waitFor();
+await el('.blockSummary').waitFor();await el('.sale').first().waitFor();
 assert.equal(await el(".sale").count(),(await get("/api/block/161046")).sales.length);
 assert.ok(await el(".sale").count()>=5);
 await el(".blockPin").first().waitFor();
 await click('[aria-label="Fit all towns"]');
 await el('.pin').first().waitFor();
-await click(".back");
 await search.fill("Ang Mo Kio MRT");
 await click("#place-0");
 await el('.blockPin:not(.dot)').first().waitFor();
@@ -106,6 +105,26 @@ await el('[aria-label="Comparison quarter"]').fill('1');
 await el('[aria-label="Comparison flat type"]').selectOption("5-RM");await el('.chart').waitFor();
 await page.setViewportSize({width:390,height:844});await el('table').waitFor();assert.ok(await el('.analysisPane').evaluate(e=>e.scrollWidth<=e.clientWidth));await page.setViewportSize({width:1366,height:830});
 console.log('Stage 6 passed');}
+if(stage===7||!stage){
+await home();
+await click(".workTabs button:last-child");await el('.calculator .benchmark').waitFor();
+await el('[aria-label="Benchmark town"]').selectOption("YISHUN");
+const fields=el('.calculator input');
+assert.ok(+await fields.nth(0).inputValue()>100000);
+for(const [i,v] of [800000,3500,25,3.5,20,200,20000].entries())await fields.nth(i).fill(String(v));
+assert.equal(await el('.benchmark strong').innerText(),"5.25%");
+assert.equal(await el('.calculator .rentLine b').first().innerText(),"$3,480");
+await fields.nth(3).fill('0');await fields.nth(4).fill('2');
+assert.equal(await el('.calculator .rentLine b').nth(5).innerText(),'$600,000');
+await fields.nth(4).fill('0');await el('.calculator .notice').waitFor();
+await click(".calculator .reset");await el('.benchmark').waitFor();
+await click(".workTabs button:nth-child(2)");await el('td').first().waitFor();
+assert.match(await el("tbody tr:first-child td:last-child").innerText(),/%/);
+await home();await search.fill('161046');await click("#place-0");
+await click(".workTabs button:last-child");await el('.calculator input').first().waitFor();
+assert.equal(await el('[aria-label="Benchmark town"]').inputValue(),"block");
+await page.setViewportSize({width:320,height:640});assert.ok(await el('.analysisPane').evaluate(e=>e.scrollWidth<=e.clientWidth));
+console.log('Stage 7 passed');}
 // more
 assert.deepEqual(errors,[]);
 }finally{await browser.close()}

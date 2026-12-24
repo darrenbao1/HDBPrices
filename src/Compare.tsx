@@ -1,3 +1,4 @@
+import {grossYield} from "./finance";
 import {useState} from 'react';
 import {nameOf} from './towns';
 import {money,useResource} from './Blocks';
@@ -45,8 +46,8 @@ export function Compare({type,change,towns,select}:{type:string;change:(s:string
  <text x={48} y={154}>{quarterLabel(dates[0])}</text><text x={310} y={154} textAnchor="end">{quarterLabel(dates.at(-1)!)}</text>
  </svg>:<p>No published values in this period.</p>}
  <label className="scrub">{quarterLabel(active)}<input aria-label="Comparison quarter" type="range" min={0} max={dates.length-1} value={index} onChange={e=>period(dates[+e.target.value])}/></label>
- <table><thead><tr><th>Town</th><th>Sale</th><th>PSF</th><th>Rent/mo</th></tr></thead>
- <tbody>{towns.map((t,i)=>{const r=values[i][index];return <tr key={t}><th style={{color:colors[i]}}>{nameOf(t)}<small>{r?.n??0} sales{r?.n&&r.n<10?" · Small sample":""}</small></th>{(["sale","psf","rent"] as Metric[]).map(k=><td key={k}>{r?.[k]?money(Math.round(r[k]!)):"—"}</td>)}</tr>})}</tbody></table>
- <p>All sales for this flat type and quarter. Map filters do not apply. Gaps indicate unavailable data.</p>
+ <table><thead><tr><th>Town</th><th>Sale</th><th>PSF</th><th>Rent</th><th>Yield</th></tr></thead>
+ <tbody>{towns.map((t,i)=>{const r=values[i][index];return <tr key={t}><th style={{color:colors[i]}}>{nameOf(t)}<small>{r?.n??0} sales{r?.n&&r.n<10?" · Small sample":""}</small></th>{(["sale","psf","rent"] as Metric[]).map(k=><td key={k}>{r?.[k]?money(Math.round(r[k]!)):"—"}</td>)}<td>{r?.sale&&r.rent?grossYield(r.sale,r.rent)!.toFixed(2)+'%':'—'}</td></tr>})}</tbody></table>
+ <p>Yield uses annualised monthly rent divided by resale price, before costs. All sales for this flat type and quarter. Map filters do not apply. Gaps indicate unavailable data.</p>
  </section>
 }
