@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import {Layers} from "./Layers";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import {drawBlocks,useResource,type Address,type Block} from "./Blocks";
@@ -256,6 +257,7 @@ export default function TownMap({
         onSelect={locate}
         onFocus={onSearchFocus}
       />
+      {map&&<Layers map={map} locate={target=>{locate(target);setVersion(v=>v+1)}}/>}
       <div className="controls">
         <button
           aria-label="Zoom in"

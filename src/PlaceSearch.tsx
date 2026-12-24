@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Search, MapPin, X } from "lucide-react";
+import amenities from "./amenities.json";
 import places from "./places.json";
 
 import {useResource,type Address} from "./Blocks";
@@ -24,7 +25,7 @@ const aliases: Record<string, string> = {
   "tiong bahru rd": "Tiong Bahru",
 };
 const normalize = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-const index = places.map((place) => ({
+const index = [...places,...amenities].map((place) => ({
   place,
   key: normalize(place.name),
   station: /[ML]RT station/.test(place.category),

@@ -59,6 +59,20 @@ const groups=await get('/api/results?scope=blocks&psf=850&lease=85');
 assert.equal(groups.reduce((a,b)=>a+b.total,0),after.all.total);
 await el('.metrics').filter({hasText:after.all.total.toLocaleString("en-SG")}).waitFor();
 console.log('Stage 3 passed');}
+if(stage===4||!stage){
+await home();
+for(const key of ["rail","school","food","park"]){
+ await click('.layerChoice.'+key);await el('.poi.'+key).first().waitFor();
+ assert.ok(await el('.poi.'+key).count()>15);
+ await click('.layerChoice.'+key);assert.equal(await el('.poi.'+key).count(),0);
+}
+await page.setViewportSize({width:390,height:844});
+await click('.layersToggle');await click('.layerChoice.school');await click('.layersToggle');
+await search.fill("Admiralty Primary School");await click("#place-0");
+await el('.searchPin').filter({hasText:"Admiralty Primary School"}).waitFor();
+await el('.poi.school').first().waitFor();
+await page.setViewportSize({width:1366,height:830});
+console.log('Stage 4 passed');}
 // more
 assert.deepEqual(errors,[]);
 }finally{await browser.close()}

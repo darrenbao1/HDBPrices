@@ -2,6 +2,27 @@
 @media(min-width:761px) and (max-width:1130px){nav .field span{display:none}nav{padding:0 12px;gap:6px}nav .field.extra{padding:0 8px;gap:3px}nav .reset{font-size:0;gap:0;margin:0}}
 @media(min-width:761px) and (max-width:875px){nav .field svg:first-child{display:none}.field:first-child,.field>button{gap:3px;padding:0 7px}}
 @media(max-width:760px){nav.open .extra{grid-column:auto;justify-content:space-between}main:not(.rental) aside:not(.expanded) .metrics small{display:none}}
+.map{container-type:inline-size}
+.map .controls{top:auto;bottom:38px}
+.map .controls button:nth-child(3){margin-top:8px}
+.rail{--poi:#b4365b}.school{--poi:#8850ab}.food{--poi:#ac5705}.park{--poi:#30753c}
+.poi{display:grid;place-items:center;color:white;background:var(--poi);font-weight:700;border:1.5px solid white;box-shadow:0 1px 5px #13283c33;border-radius:50%}
+.layerBar{position:absolute;top:20px;right:20px;background:white;border:1px solid #d4dfe1;box-shadow:0 2px 10px #14283e22;border-radius:9px;display:flex;gap:3px;padding:4px;z-index:950}
+.layerBar button{height:34px;padding:0 9px;font-size:12px;border-radius:6px;gap:5px}
+.layerChoice svg{color:var(--poi);width:16px}
+.layerChoice[aria-pressed=true]{background:var(--poi);color:white}
+.layerChoice[aria-pressed=true] svg{color:white}
+.layerBar .layersToggle{display:none}
+@container (max-width:795px){
+.layerBar{flex-direction:column;right:12px;top:12px;align-items:end}
+.layerBar .layersToggle{display:flex;width:34px;padding:0}
+.layerBar:not(.opened) .layerChoice{display:none}
+.layerBar.opened{top:62px;z-index:1090}
+.layerBar.opened button{width:100%;justify-content:flex-start}
+.layerBar.opened .layersToggle{justify-content:flex-end}
+.map .controls{right:12px;bottom:86px}
+.map .controls button{width:32px;height:32px}
+}
 .historyTabs{display:flex;gap:4px;background:#f1f5f6;border-radius:8px;padding:4px;margin:12px 18px;flex:none}
 .historyTabs button{flex:1;min-height:34px;font-size:13px}
 .historyTabs button[aria-pressed=true]{background:white;color:var(--primary);border-radius:6px;box-shadow:0 1px 4px #16263722}
