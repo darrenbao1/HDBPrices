@@ -73,6 +73,24 @@ await el('.searchPin').filter({hasText:"Admiralty Primary School"}).waitFor();
 await el('.poi.school').first().waitFor();
 await page.setViewportSize({width:1366,height:830});
 console.log('Stage 4 passed');}
+if(stage===5||!stage){
+await home();
+await search.fill('Tiong Bahru MRT');await click("#place-0");
+let previous=0;
+for(const r of [500,1000,2000,3000]){
+ await page.locator(".radii").getByText(r===500?"500 m":r/1000+" km",{exact:true}).click();
+ await el('.radiusRing').waitFor();await el('.nearRow').first().waitFor();
+ const distances=await el('.nearRow small').allTextContents();
+ assert.ok(distances.length>previous);
+ previous=distances.length;
+ assert.ok(distances.every((x,i)=>parseInt(x)<=r&&(!i||parseInt(x)>=parseInt(distances[i-1]))));
+ console.log(r,previous);
+}
+await el('.nearRow').first().click();await click('.back');
+await click('.modes button:last-child');await el('.nearRow').first().waitFor();
+await el('.nearRow small').first().filter({hasText:"approvals"}).waitFor();
+await click('[aria-label="Clear radius"]');assert.equal(await el('.nearRow').count(),0);
+console.log('Stage 5 passed');}
 // more
 assert.deepEqual(errors,[]);
 }finally{await browser.close()}

@@ -23,6 +23,14 @@
 .map .controls{right:12px;bottom:86px}
 .map .controls button{width:32px;height:32px}
 }
+.radii{position:absolute;left:22px;top:71px;z-index:940;display:flex;background:white;border-radius:9px;padding:4px;box-shadow:0 2px 10px #14283e22}
+.radii button{border-radius:6px;height:31px;padding:0 14px;font-size:13px}
+.radii button[aria-pressed=true]{color:white;background:var(--primary)}
+.nearby .heading h2{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nearby .heading button{margin-left:auto}
+.nearby>div:nth-child(2){font-weight:650;margin:8px 0}
+.row.nearRow{grid-template-columns:10px 1fr auto 14px}
+@media(max-width:760px){.radii{top:60px;left:12px}.radii button{font-size:12px;padding:0 10px}.nearby small{font-size:11px}}
 .historyTabs{display:flex;gap:4px;background:#f1f5f6;border-radius:8px;padding:4px;margin:12px 18px;flex:none}
 .historyTabs button{flex:1;min-height:34px;font-size:13px}
 .historyTabs button[aria-pressed=true]{background:white;color:var(--primary);border-radius:6px;box-shadow:0 1px 4px #16263722}

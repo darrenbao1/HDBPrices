@@ -53,7 +53,7 @@ export function drawBlocks(map:L.Map,group:L.LayerGroup,blocks:Block[],choose:(b
  }
 }
 
-export function BlockPanel({address,back,toggle,rental,rent,cap,years}:{cap:string;years:string;rental:boolean;rent:ReturnType<typeof useRent>;address:Address;back:()=>void;toggle:()=>void}){
+export function BlockPanel({address,back,toggle,rental,rent,cap,years,nearby}:{nearby:boolean;cap:string;years:string;rental:boolean;rent:ReturnType<typeof useRent>;address:Address;back:()=>void;toggle:()=>void}){
  const {data,failed,retry}=useResource<History>('/api/block/'+address.postal);
  const sales=data?.sales.filter(s=>qualifies(s,cap,years))??[];
  const [rentTab,tab]=useState(rental);
@@ -62,7 +62,7 @@ export function BlockPanel({address,back,toggle,rental,rent,cap,years}:{cap:stri
  const benchmark=rent.towns.find(t=>t.town===town)?.median;
  return <>
  <div className="summary blockSummary">
-  <button className="back" onClick={back}><ArrowLeft/>All towns</button>
+  <button className="back" onClick={back}><ArrowLeft/>{nearby?"Nearby blocks":"All towns"}</button>
   <div className="heading" onClick={toggle}><h2>Blk {address.block} {nameOf(address.street_name)}</h2><ChevronDown className="mobileArrow"/></div>
   <small>Singapore {address.postal} · All recorded flat types</small>
  </div>

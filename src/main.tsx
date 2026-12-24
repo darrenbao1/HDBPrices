@@ -1,3 +1,4 @@
+import {Nearby,type NearbyBlock} from "./Nearby";
 import {psf} from "./metrics";
 import {BlockPanel,type Address} from "./Blocks";
 import "./workbench.css";
@@ -43,6 +44,8 @@ const empty: Stats[] = [];
 function App() {
   const [rental, changeMode] = useState(false);
   const rent = useRent(true);
+  const [radius,setRadius]=useState(0);
+  const [near,publish]=useState<{name:string;items?:NearbyBlock[]}>({name:""});
   const [address,pick]=useState<Address>();
  const chooseBlock=useCallback((a:Address)=>{pick(a);expand(true);select("");},[]);
   function switchView(next: boolean) {
@@ -389,7 +392,7 @@ function App() {
         </>
       )}
       <main className={rental ? "rental" : limited ? "limited" : ""}>
-        <TownMap blockQuery={rental?(rent.quarter?"/api/rents?scope=blocks&type="+rent.type+"&quarter="+rent.quarter:""):"/api/results?scope=blocks&"+new URLSearchParams(Object.entries(filters).filter(([,value])=>!!value)).toString()} address={address} chooseBlock={chooseBlock}
+        <TownMap radius={radius} publish={publish} around={r=>{pick(undefined);setRadius(r);if(r){select("");expand(false)}}} blockQuery={rental?(rent.quarter?"/api/rents?scope=blocks&type="+rent.type+"&quarter="+rent.quarter:""):"/api/results?scope=blocks&"+new URLSearchParams(Object.entries(filters).filter(([,value])=>!!value)).toString()} address={address} chooseBlock={chooseBlock}
           resetCount={mapReset}
           onSearchFocus={() => expand(false)}
           onSearch={() => {pick(undefined);
@@ -411,7 +414,7 @@ function App() {
           >
             <i />
           </button>
-          {address?<BlockPanel cap={filters.psf} years={filters.lease} rental={rental} rent={rent} address={address} back={()=>pick(undefined)} toggle={()=>expand(!expanded)}/>:rental ? (
+          {address?<BlockPanel nearby={!!radius} cap={filters.psf} years={filters.lease} rental={rental} rent={rent} address={address} back={()=>pick(undefined)} toggle={()=>expand(!expanded)}/>:radius?<Nearby radius={radius} {...near} rental={rental} choose={chooseBlock} close={()=>setRadius(0)} toggle={()=>expand(!expanded)}/>:rental ? (
             <RentPanel
               rent={rent}
               town={town}
@@ -570,7 +573,7 @@ function App() {
             </>
           )}
           <button className="viewResults" onClick={() => expand(true)}>
-            {address?"View block history":town
+            {address?"View block history":radius?"View nearby blocks":town
               ? rental
                 ? "View rent details"
                 : "View recent sales"
