@@ -2,7 +2,7 @@
 
 **Data through** is the latest period in a feed. **Last sync** is the last successful check. If the source has no new records, only the second date advances.
 
-> [All guides](../../README.md) · [Architecture](../getting-started/architecture.md) · **Imports** · [Map sources](../search/sources.md)
+> [All guides](../README.md) · [Architecture](../getting-started/architecture.md) · **Imports** · [Map sources](../search/sources.md)
 
 ## Three independent feeds
 

@@ -1,42 +1,47 @@
 # HDB Resale Explorer
 
-Explore Singapore's registered HDB resale prices since January 2017, check monthly rents and compare towns. All amounts are in Singapore dollars. The figures describe past transactions and published rents. The explorer does not list available flats or value a property.
+I built HDB Resale Explorer to see what flats sold for near Singapore’s MRT stations, down to the individual block. It’s a self-hosted web app for exploring resale prices, comparing rents and estimating the cost of buying a flat. You can install it on your phone.
 
-**[Set up locally](documentation/getting-started/setup.md)** · **[Host with Docker](documentation/getting-started/hosting.md)** · **[How it works](documentation/getting-started/architecture.md)** · **[Follow one block offline](#offline-walkthrough)**
+[Run it locally](documentation/getting-started/setup.md) · [Feature guides](documentation/README.md) · [GitHub Actions workflow](.github/workflows/release.yml)
 
-## Feature guides
+| Explore resale prices across Singapore | Compare five years of quarterly prices |
+| --- | --- |
+| <img src="assets/readme/resale-map-mobile.png" width="280" alt="Mobile map of four-room resale medians across 26 HDB towns, with the islandwide median and transaction count"> | <img src="assets/readme/compare-towns-mobile.png" width="280" alt="Quarterly resale prices for Queenstown, Bukit Merah and Toa Payoh, with a slider to inspect sale prices, rents and yields"> |
 
-- **Resale** — Why does the median stay the same when I lower my budget?\
-  [Follow three sales](documentation/resale/README.md) · [Dates, PSF and lease](documentation/resale/README.md#which-sales-count) · [Read a town result](documentation/resale/README.md#open-a-town)
+*Screenshots from the local app using [HDB data](documentation/imports/README.md) and [OneMap](https://www.onemap.gov.sg/). Prices are in Singapore dollars.*
 
-- **Search and nearby blocks** — Which blocks are within 1 km of an MRT station?\
-  [Find a place](documentation/search/README.md) · [Use layers and distance](documentation/search/README.md#nearby-blocks) · [Map sources](documentation/search/sources.md)
+## What you can do
 
-- **Block history** — Why do I see more sales when I open a marker?\
-  [From town to block](documentation/blocks/README.md) · [Which filters carry over](documentation/blocks/README.md#open-a-block)
+- Explore registered sales since January 2017 by flat type, date, price per square foot and remaining lease.
+- Search for a block or postcode to see its resale history and rental approvals alongside the town’s published rent.
+- Compare three towns over time, then adjust the purchase price, rent and loan terms to see gross yield, monthly payments and five-year costs.
 
-- **Rent** — Why can the block and town show different monthly rents?\
-  [Trace the two sources](documentation/rent/README.md) · [Read gaps in the history](documentation/rent/README.md#missing-quarters)
+### What sold near Tampines MRT for $700,000 or less?
 
-- **Compare** — How do three towns compare over the same quarters?\
-  [Read the chart](documentation/compare/README.md) · [Find the last shared quarter](documentation/compare/README.md#where-the-chart-ends)
+![Dark mode desktop map showing four-room flats within 500 metres of Tampines MRT and a list of nearby blocks sorted by distance](assets/readme/tampines-mrt.png)
 
-- **Yield / Buy** — What goes into the monthly payment and five-year costs?\
-  [Starting values](documentation/calculator/README.md) · [Worked example](documentation/calculator/README.md#five-year-example)
+I searched for four-room flats within **500 m of Tampines MRT**. Over the 24 months shown, **62 of 83 sales** fell within budget across **23 blocks**. The map measures straight-line distance from the station to each block.
 
-- **Install and use offline** — What can I reopen without a connection?\
-  [Install and choose a theme](documentation/app/README.md) · [Saved results and updates](documentation/app/README.md#saved-results)
+Block 508 is the closest match. Just one of its four sales qualified, yet the marker shows **$750,000**. I kept all four sales in the median so you can see how your budget compares with typical prices in the same block.
 
-## Data updates
+## How I ship it
 
-1. [How the daily import works](documentation/imports/README.md)
-2. [Check freshness or retry a feed](documentation/imports/README.md#check-a-sync)
-3. [Back up and test a restore](documentation/getting-started/hosting.md#backups)
+I built the map with React, TypeScript and Leaflet. Express serves the app and queries PostgreSQL. A [background worker](documentation/imports/README.md) checks data.gov.sg daily and validates each download before replacing the previous data. If an import fails, the map keeps working with the last successful snapshot.
 
-## Developer resources
+```text
+GitHub Actions → Tests and build → GitHub Container Registry → Docker Compose
+```
 
-[Trace a request](documentation/getting-started/architecture.md#follow-a-request) · [Build and test](documentation/getting-started/setup.md#verification) · [Release workflow](.github/workflows/release.yml) · [Design](DESIGN.md)
+The [release workflow](.github/workflows/release.yml) runs PostgreSQL and browser tests, publishes a versioned image for amd64 and arm64, then pulls it back on amd64 for a final test before promoting it to `latest`.
 
-### Offline walkthrough
+## Run it locally
 
-Open [documentation/index.html](documentation/index.html) in a browser from your checkout. Follow the sample records for **46 Seng Poh Road** from a budget search to a rental yield, without running the app or connecting to a database.
+With Docker and Compose v2 running, start the app from the repository root.
+
+```sh
+docker compose up --build -d
+```
+
+Open [localhost:3000](http://localhost:3000) and allow a few minutes for the first import. No API key is required. Run `docker compose exec worker npm test` for the unit and database tests.
+
+[Browser tests](documentation/getting-started/setup.md#verification) · [Host with Docker](documentation/getting-started/hosting.md) · [Architecture](documentation/getting-started/architecture.md)

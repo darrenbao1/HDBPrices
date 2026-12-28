@@ -2,7 +2,7 @@
 
 **Rent** opens on four-room flats in the latest published quarter. Each amount is one month's rent for a whole flat. Zooming from a town to a block changes the source of that figure.
 
-> [All guides](../../README.md) · **Rent** · [Block history](../blocks/README.md) · [Compare](../compare/README.md)
+> [All guides](../README.md) · **Rent** · [Block history](../blocks/README.md) · [Compare](../compare/README.md)
 
 ## Two sources for one quarter
 

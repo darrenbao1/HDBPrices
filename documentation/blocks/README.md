@@ -2,7 +2,7 @@
 
 A marker summarises the current selection. Opening it asks for the records at that postcode across **all dates and flat types**.
 
-> [All guides](../../README.md) · [Search](../search/README.md) · **Blocks** · [Rent](../rent/README.md)
+> [All guides](../README.md) · [Search](../search/README.md) · **Blocks** · [Rent](../rent/README.md)
 
 ## From town to block
 

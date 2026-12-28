@@ -2,7 +2,7 @@
 
 The browser reads a local copy of HDB data through Express. A separate worker updates that copy. Moving the map or changing a filter does not start a data.gov.sg download.
 
-> [All guides](../../README.md) · [Setup](setup.md) · **Architecture** · [Hosting](hosting.md)
+> [All guides](../README.md) · [Setup](setup.md) · **Architecture** · [Hosting](hosting.md)
 
 ```mermaid
 flowchart TD

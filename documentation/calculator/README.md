@@ -2,7 +2,7 @@
 
 **Yield / Buy** answers two different questions. How much leaves my account each month? How much of that money goes towards owning the flat?
 
-> [All guides](../../README.md) · [Compare](../compare/README.md) · **Yield / Buy** · [Calculation tests](../../server/finance.test.ts)
+> [All guides](../README.md) · [Compare](../compare/README.md) · **Yield / Buy** · [Calculation tests](../../server/finance.test.ts)
 
 ## Starting values
 

@@ -2,7 +2,7 @@
 
 Use Docker with Compose v2 and Linux containers. This setup pulls the published image. To build from a checkout, use [local setup](setup.md).
 
-> [All guides](../../README.md) · [Setup](setup.md) · **Hosting** · [Monitor imports](../imports/README.md#check-a-sync)
+> [All guides](../README.md) · [Setup](setup.md) · **Hosting** · [Monitor imports](../imports/README.md#check-a-sync)
 
 ## First start
 

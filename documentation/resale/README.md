@@ -2,7 +2,7 @@
 
 **Max budget** answers “How many of these sales could I afford?” The median still describes the whole group of flats you chose.
 
-> [All guides](../../README.md) · **Resale** · [Block history](../blocks/README.md) · [Compare](../compare/README.md)
+> [All guides](../README.md) · **Resale** · [Block history](../blocks/README.md) · [Compare](../compare/README.md)
 
 ## Follow three sales
 

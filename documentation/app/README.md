@@ -2,7 +2,7 @@
 
 Open the app online once over HTTPS or on localhost. A phone needs a reachable HTTPS address. An ordinary HTTP address on the local network leaves the service worker disabled.
 
-> [All guides](../../README.md) · **Install and offline use** · [Host over HTTPS](../getting-started/hosting.md#https) · [Browser checks](../../tests/pwa.mjs)
+> [All guides](../README.md) · **Install and offline use** · [Host over HTTPS](../getting-started/hosting.md#https) · [Browser checks](../../tests/pwa.mjs)
 
 ## Install and choose a theme
 

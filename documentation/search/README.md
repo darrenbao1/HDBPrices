@@ -2,7 +2,7 @@
 
 Search for **AMK MRT** to centre the map on Ang Mo Kio MRT, or **161046** to open 46 Seng Poh Road. The suggestions come from two places.
 
-> [All guides](../../README.md) · **Search** · [Map sources](sources.md) · [Block history](../blocks/README.md)
+> [All guides](../README.md) · **Search** · [Map sources](sources.md) · [Block history](../blocks/README.md)
 
 ```mermaid
 flowchart TD

@@ -2,7 +2,7 @@
 
 Choose **Compare** to put three towns on one scale. It starts with Queenstown, Bukit Merah and Toa Payoh, four-room flats and three years of quarterly results.
 
-> [All guides](../../README.md) · [Rent](../rent/README.md) · **Compare** · [Yield / Buy](../calculator/README.md)
+> [All guides](../README.md) · [Rent](../rent/README.md) · **Compare** · [Yield / Buy](../calculator/README.md)
 
 ## Where the chart ends
 

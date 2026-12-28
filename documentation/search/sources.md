@@ -2,7 +2,7 @@
 
 The [daily import](../imports/README.md) refreshes prices and rents. Search names, block coordinates and map tiles reach the browser by different routes.
 
-> [All guides](../../README.md) · [Search and nearby blocks](README.md) · **Map sources**
+> [All guides](../README.md) · [Search and nearby blocks](README.md) · **Map sources**
 
 ```mermaid
 flowchart TD

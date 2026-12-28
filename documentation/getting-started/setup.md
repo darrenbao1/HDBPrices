@@ -2,7 +2,7 @@
 
 Start Docker with Compose v2 and Linux containers. From the repository root, run the [local Compose file](../../compose.yaml). The defaults work without an API key or `.env` file.
 
-> [All guides](../../README.md) · **Setup** · [Architecture](architecture.md) · [Host the published image](hosting.md)
+> [All guides](../README.md) · **Setup** · [Architecture](architecture.md) · [Host the published image](hosting.md)
 
 ```sh
 docker compose up --build -d
