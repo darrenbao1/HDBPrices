@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>46 Seng Poh Road · HDB Resale Explorer walkthrough</title>
+  <style>
+    * { box-sizing: border-box }
+    body {
+      margin: auto; max-width: 790px; padding: 0 24px 36px;
+      color: #0b1c30; font: 16px/1.5 system-ui, sans-serif; font-variant-numeric: tabular-nums;
+    }
+    a, .step, header { color: #005c55 }
+    header, footer { display: flex; justify-content: space-between; align-items: center; gap: 12px }
+    header, footer { padding: 18px 0; flex-wrap: wrap; font-size: .9rem }
+    header { border-bottom: 2px solid; font-weight: 700 }
+    h1, h2 { margin: 0; line-height: 1.2; letter-spacing: -.035em }
+    h1 { font-size: clamp(1.9rem, 6vw, 3rem); margin-top: 26px }
+    h2 { font-size: 1.45rem }
+    p { margin: 10px 0 0; color: #415268 }
+    section { border-bottom: 1px solid #cad7df; padding: 24px 0; break-inside: avoid }
+    .step { font-size: .8rem; letter-spacing: .12em; font-weight: 750; text-transform: uppercase; margin-bottom: 6px }
+    fieldset { border: 0; padding: 0; margin: 16px 0 0; min-width: 0 }
+    legend { padding: 0; margin-bottom: 6px; font-weight: 600 }
+    label { display: inline-block; border: 1px solid #a9bcc4; padding: 6px 12px; border-radius: 6px; cursor: pointer }
+    input { position: absolute; opacity: 0 }
+    input:checked + label { background: #005c55; border-color: #005c55; color: white }
+    input:focus-visible + label { outline: 3px solid #1d4ed8; outline-offset: 2px }
+    .chart { margin: 20px 0 12px; display: grid; gap: 10px }
+    .price { display: grid; grid-template-columns: 4em 1fr 7em; align-items: center; gap: 12px; font-size: .94rem; color: #005c55 }
+    .price i { width: var(--width); height: 18px; background: currentColor; border-radius: 0 4px 4px 0 }
+    .price span { text-align: right }
+    .over, .two, .three { display: none }
+    fieldset:has(#low:checked) .middle, fieldset:has(#low:checked) .high, fieldset:has(#mid:checked) .high {
+      color: #52647b;
+    }
+    fieldset:has(#low:checked) :is(.middle,.high) .over,
+    fieldset:has(#mid:checked) .high .over { display: inline }
+    fieldset:has(#low:checked) :is(.middle,.high) .match,
+    fieldset:has(#mid:checked) .high .match,
+    fieldset:has(#mid:checked, #all:checked) .one { display: none }
+    fieldset:has(#mid:checked) .two, fieldset:has(#all:checked) .three { display: inline }
+    .result, .pair > div { background: #edf7f5; border-radius: 8px; padding: 14px 18px }
+    .pair { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; margin-top: 16px }
+    .pair > div:last-child { background: #eef3ff; color: #1c408c }
+    strong { display: block; font-size: 1.55rem; letter-spacing: -.03em }
+    small { display: block; font-size: .9rem }
+    .equation { margin-top: 16px; color: #005c55; font-weight: 650; font-size: 1.25rem }
+    @media (max-width: 520px) {
+      body { padding: 0 16px 16px }
+      .pair { grid-template-columns: 1fr }
+      .price { gap: 5px; font-size: .84rem }
+      label { padding: 7px 9px }
+    }
+    @media print {
+      body { font-size: 12px; print-color-adjust: exact }
+      section { padding: 12px 0 }
+      footer, header a { display: none }
+    }
+  </style>
+</head>
+<body>
+  <header>HDB Resale Explorer <a href="../README.md">All feature guides</a></header>
+  <main>
+    <h1>46 Seng Poh Road</h1>
+    <p>Bukit Merah · 161046 · 4-room · Q1 2025</p>
+    <p>Follow three fictional sales from the <a href="../server/api.test.ts">API test</a>.
+      The address is real. The figures below are sample data.</p>
+
+    <section>
+      <div class="step">01 &nbsp; Resale</div>
+      <h2>Which sales fit your budget?</h2>
+      <fieldset>
+        <legend>Try a different maximum</legend>
+        <input type="radio" id="low" name="budget" checked><label for="low">$500k</label>
+        <input type="radio" id="mid" name="budget"><label for="mid">$700k</label>
+        <input type="radio" id="all" name="budget"><label for="all">Any budget</label>
+        <div class="chart">
+          <div class="price" style="--width:55.56%">
+            <b>$500k</b><i></i><span>In budget</span>
+          </div>
+          <div class="price middle" style="--width:77.78%">
+            <b>$700k</b><i></i><span><span class="match">In budget</span><span class="over">Over budget</span></span>
+          </div>
+          <div class="price high" style="--width:100%">
+            <b>$900k</b><i></i><span><span class="match">In budget</span><span class="over">Over budget</span></span>
+          </div>
+        </div>
+        <div class="result" aria-live="polite">
+          <b><span class="one">1</span><span class="two">2</span><span class="three">3</span> of 3 in budget</b>
+          <strong>$700,000 median</strong>
+          The middle sale stays the same. Only the matches change.
+        </div>
+      </fieldset>
+      <p>Open the block and all three sales appear in history. Try a different filter in the
+        <a href="resale/README.md">resale guide</a> to see what moves the median.</p>
+    </section>
+
+    <section>
+      <div class="step">02 &nbsp; Rent</div>
+      <h2>Why are there two monthly rents?</h2>
+      <div class="pair">
+        <div>46 Seng Poh Rd<strong>$3,200</strong><small>One owner-declared approval sets this block's median.</small></div>
+        <div>Bukit Merah<strong>$3,500</strong><small>HDB publishes the town median separately. Compare uses this figure.</small></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="step">03 &nbsp; Compare</div>
+      <h2>Which figures give the town yield?</h2>
+      <div class="equation">12 × $3,500 ÷ $700,000 = 6.00%</div>
+      <p>The three sales are also the only town sales in this example. Compare divides one year's town rent by
+        the town's resale median. The result is gross yield before costs and vacancies.</p>
+      <p>Next, see how a mortgage payment splits into interest and principal in the
+        <a href="calculator/README.md#five-year-example">five-year example</a>.</p>
+    </section>
+  </main>
+  <footer>
+    <a href="search/README.md">Find a place</a>
+    <a href="blocks/README.md">Block history</a>
+    <a href="rent/README.md">Rent</a>
+    <a href="compare/README.md">Compare</a>
+    <a href="app/README.md">Install the app</a>
+  </footer>
+</body>
+</html>
